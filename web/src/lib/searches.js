@@ -1,4 +1,7 @@
 import api from './api';
+import {getToken} from './token';
+const completedResponses=new Map();let cacheOwner;
+const cacheSize=()=>[...completedResponses.values()].reduce((sum,e)=>sum+e.count,0);
 
 export const getAll = async () => {
   return (await api.get('/searches')).data;
@@ -9,6 +12,7 @@ export const stop = ({ id }) => {
 };
 
 export const remove = ({ id }) => {
+  completedResponses.delete(id);
   return api.delete(`/searches/${encodeURIComponent(id)}`);
 };
 
@@ -25,16 +29,13 @@ export const getStatus = async ({ id, includeResponses = false, timeout }) => {
   ).data;
 };
 
-export const getResponses = async ({ id }) => {
-  const response = (
-    await api.get(`/searches/${encodeURIComponent(id)}/responses`, {timeout:20000})
-  ).data;
-
-  if (!Array.isArray(response)) {
-    console.warn('got non-array response from searches API', response);
-    return undefined;
-  }
-
+export const getResponses = async ({ id,cache=false }) => {
+  const owner=getToken();if(cacheOwner!==owner){completedResponses.clear();cacheOwner=owner;}
+  const existing=completedResponses.get(id);
+  if(cache&&existing&&Date.now()-existing.at<120000){completedResponses.delete(id);completedResponses.set(id,existing);return existing.data;}
+  const response=(await api.get(`/searches/${encodeURIComponent(id)}/responses`,{timeout:20000})).data;
+  if(!Array.isArray(response))return undefined;
+  if(cache&&response.length&&cacheOwner===owner){const count=response.reduce((sum,r)=>sum+(r.files?.length||0)+(r.lockedFiles?.length||0),0);if(count<=100000){completedResponses.set(id,{data:response,count,at:Date.now()});while(completedResponses.size>4||cacheSize()>100000)completedResponses.delete(completedResponses.keys().next().value);}}
   return response;
 };
 

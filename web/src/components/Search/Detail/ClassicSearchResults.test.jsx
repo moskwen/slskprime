@@ -28,6 +28,9 @@ test('Download folder fetches the complete remote directory, rather than downloa
  const download=[...root.querySelectorAll('button')].find(b=>b.textContent==='Download folder');
  await act(async()=>{Simulate.click(download);});
  expect(users.getDirectoryContents).toHaveBeenCalledWith({username:'peer',directory:'Music\\Album'});
+ expect(transfers.download).not.toHaveBeenCalled();
+ const dialog=document.querySelector('.classic-folder-dialog');expect(dialog.textContent).toContain('two.flac');
+ await act(async()=>Simulate.click([...dialog.querySelectorAll('button')].find(b=>b.textContent==='Download selection')));
  expect(transfers.download).toHaveBeenCalledWith({username:'peer',files:[{filename:'Music\\Album\\one.flac',size:100},{filename:'Music\\Album\\two.flac',size:200}]});
 });
 

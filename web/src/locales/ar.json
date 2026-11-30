@@ -401,5 +401,19 @@
   "Invalid configuration": "Invalid configuration",
   "Advanced configuration": "Advanced configuration",
   "Speed is in KiB/s. Set any limit to zero for unlimited.": "Speed is in KiB/s. Set any limit to zero for unlimited.",
-  "Some server changes may require a reconnect or restart. Check System → Options → Advanced after saving.": "Some server changes may require a reconnect or restart. Check System → Options → Advanced after saving."
+  "Some server changes may require a reconnect or restart. Check System → Options → Advanced after saving.": "Some server changes may require a reconnect or restart. Check System → Options → Advanced after saving.",
+  "Actions": "Actions",
+  "Parent folder": "Parent folder",
+  "Folder actions": "Folder actions",
+  "Folder": "Folder",
+  "Copy filename": "Copy filename",
+  "Copy folder path": "Copy folder path",
+  "Filter folders": "Filter folders",
+  "Refresh": "Refresh",
+  "Right-click for file and user actions": "Right-click for file and user actions",
+  "Review the folder contents, then choose which files to download.": "Review the folder contents, then choose which files to download.",
+  "Filter folder files": "Filter folder files",
+  "The requested folder was not returned by this user.": "The requested folder was not returned by this user.",
+  "Not checked": "Not checked",
+  "Open folder": "Open folder"
 }

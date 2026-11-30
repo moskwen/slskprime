@@ -33,15 +33,15 @@ export default function Transfers({direction,server={}}){
  const busy=useRef(false),epoch=useRef(0),alive=useRef(true);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
  useEffect(()=>{
-  let stopped=false,timer;setLoading(true);setData([]);setSelected(new Set());epoch.current++;
+  let stopped=false,timer,lastSnapshot='',pollDelay=3000;setLoading(true);setData([]);setSelected(new Set());epoch.current++;
   const poll=async()=>{
    if(stopped)return;
    if(busy.current||document.hidden){timer=setTimeout(poll,1000);return;}
    const version=epoch.current;
    try{const next=await api.getAll({direction});if(!Array.isArray(next))throw new Error(t('Could not refresh the download list.'));
-    if(!stopped&&version===epoch.current){setData(next);setError('');setLoading(false);}
+    if(!stopped&&version===epoch.current){const snapshot=JSON.stringify(next);if(snapshot!==lastSnapshot){lastSnapshot=snapshot;setData(next);}pollDelay=transferRows(next,'active').length||transferRows(next,'queued').length?3000:10000;setError('');setLoading(false);}
    }catch(e){if(!stopped){setError(errorText(e));setLoading(false);}}
-   if(!stopped)timer=setTimeout(poll,3000);
+   if(!stopped)timer=setTimeout(poll,pollDelay);
   };
   poll();return()=>{stopped=true;clearTimeout(timer);};
  },[direction]);
@@ -78,7 +78,7 @@ export default function Transfers({direction,server={}}){
  const groupHeader=(id,label,targets,level)=>{
   const bytes=targets.reduce((n,r)=>n+(r.file.size||0),0),transferred=targets.reduce((n,r)=>n+(r.file.state==='Completed, Succeeded'?(r.file.size||0):Math.min(r.file.size||0,r.file.bytesTransferred||(r.file.size||0)*(r.file.percentComplete||0)/100)),0);
   const checked=targets.length>0&&targets.every(r=>selected.has(rowKey(r)));
-  return <Table.Row key={id} className={'classic-transfer-group classic-transfer-group-'+level}>
+  return <Table.Row key={id} className={'classic-transfer-group classic-transfer-group-'+level} onContextMenu={event=>openMenu(event,targets[0],targets)} tabIndex={0} onKeyDown={event=>{if(event.key==='ContextMenu'||(event.shiftKey&&event.key==='F10'))openMenu(event,targets[0],targets);}}>
    <Table.Cell><Checkbox aria-label={`${t('Select group')}: ${label}`} checked={checked} indeterminate={!checked&&targets.some(r=>selected.has(rowKey(r)))} onChange={(_,d)=>setSelected(old=>{const next=new Set(old);targets.forEach(r=>d.checked?next.add(rowKey(r)):next.delete(rowKey(r)));return next;})}/></Table.Cell>
    <Table.Cell colSpan={7}><div className="classic-group-line"><button type="button" className="classic-group-toggle" aria-expanded={!collapsed.includes(id)} onClick={()=>toggleGroup(id)}>{collapsed.includes(id)?'▸':'▾'} {label}</button><span>{t('{0} matching files',[targets.length])} · {formatBytes(bytes)} · {bytes?Math.round(transferred/bytes*100):0}%</span><div className="classic-group-actions">
     {direction==='download'&&<Button size="mini" title={t('Retry group')} aria-label={`${t('Retry group')}: ${label}`} icon="redo" disabled={!!working||!server.isConnected||!targets.some(r=>retryable(r.file))} onClick={()=>perform('retry',targets.filter(r=>retryable(r.file)))}/>}
@@ -87,12 +87,12 @@ export default function Transfers({direction,server={}}){
    </div></div></Table.Cell>
   </Table.Row>;
  };
- const openMenu=(event,row)=>{event.preventDefault();if(!selected.has(rowKey(row)))setSelected(new Set([rowKey(row)]));const rect=event.currentTarget.getBoundingClientRect();setMenu({x:event.clientX||rect.left+40,y:event.clientY||rect.top,row});};
+ const openMenu=(event,row,targets)=>{event.preventDefault();if(targets)setSelected(new Set(targets.map(rowKey)));else if(!selected.has(rowKey(row)))setSelected(new Set([rowKey(row)]));const rect=event.currentTarget.getBoundingClientRect();setMenu({x:event.clientX||rect.left+40,y:event.clientY||rect.top,row});};
  if(loading)return <LoaderSegment/>;
  const counts={all:rows.length,active:transferRows(data,'active').length,queued:queue.length,done:transferRows(data,'done').length,error:transferRows(data,'error').length};
  return <section className="classic-transfers" ref={scrollRef}>
   {messageUser&&<PrivateMessageComposer key={messageUser} username={messageUser} onClose={()=>setMessageUser(null)}/>}
-  <ClassicContextMenu position={menu} onClose={()=>setMenu(null)} items={menu?[
+  <ClassicContextMenu title={menu?.row?.username} position={menu} onClose={()=>setMenu(null)} items={menu?[
    {label:t('Retry selected'),disabled:direction!=='download'||!!working||!server.isConnected||!retryRows.length,action:()=>perform('retry',retryRows)},
    {label:t('Cancel selected'),disabled:!!working||!cancelRows.length,action:()=>perform('cancel',cancelRows)},
    {label:t('Clear selected'),disabled:!!working||!chosen.length,action:()=>setConfirmation({title:'Clear selected downloads?',records:records(chosen)})},

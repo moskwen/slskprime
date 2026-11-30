@@ -4,7 +4,6 @@ import {Link,useHistory} from 'react-router-dom';
 import {Button,Checkbox,Dropdown,Input,Message,Table} from 'semantic-ui-react';
 import * as searches from '../../../lib/searches';
 import * as transfers from '../../../lib/transfers';
-import {getDirectoryContents} from '../../../lib/users';
 import {formatBytes,formatSeconds,getDirectoryName,getFileName} from '../../../lib/util';
 import {isSourceBlocked,saveWish} from '../../../lib/studio';
 import {urlBase} from '../../../config';
@@ -13,16 +12,17 @@ import ClassicColumn,{useClassicColumns,compareValues} from '../../Shared/Classi
 import ClassicContextMenu from '../../Shared/ClassicContextMenu';
 import {isFavorite,toggleFavorite} from '../../StudioFavorites';
 import {useViewState,useViewScroll} from '../../../lib/viewState';
+import DownloadFolderDialog from '../../Shared/DownloadFolderDialog';
 import PrivateMessageComposer from '../../Shared/PrivateMessageComposer';
 const key=r=>`${r.username}\n${r.file.filename}`;
 const errorText=e=>typeof e?.response?.data==='string'?e.response.data:e?.message||t('Request failed');
 export default function ClassicSearchResults({search,disabled,creating,removing,stopping,onCreate,onRemove,onStop}){
  const viewKey=`search:${search.id}`;
- const [messageUser,setMessageUser]=useState(null);
+ const [messageUser,setMessageUser]=useState(null),[folder,setFolder]=useState(null);
  const history=useHistory(),columns=useClassicColumns('slskprime-search-columns-v1');
  const [sort,setSort]=useViewState(viewKey+':sort',{key:null,desc:false}),[menu,setMenu]=useState(null),[anchor,setAnchor]=useState(null);
  const changeSort=name=>{setSort(old=>({key:name,desc:old.key===name?!old.desc:false}));setPage(1);};
- const value=(r,name)=>({File:getFileName(r.file.filename),User:r.username,Directory:getDirectoryName(r.file.filename),Size:r.file.size||0,Quality:r.file.bitRate||r.file.bitDepth||0,Length:r.file.length||0,Speed:r.response.uploadSpeed||0,Queue:r.response.hasFreeUploadSlot?0:r.response.queueLength||0})[name];
+ const value=(r,name)=>{switch(name){case 'File':return getFileName(r.file.filename);case 'User':return r.username;case 'Directory':return getDirectoryName(r.file.filename);case 'Size':return r.file.size||0;case 'Quality':return r.file.bitRate||r.file.bitDepth||0;case 'Length':return r.file.length||0;case 'Speed':return r.response.uploadSpeed||0;case 'Queue':return r.response.hasFreeUploadSlot?0:r.response.queueLength||0;default:return '';}};
  const [responses,setResponses]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [filter,setFilter]=useViewState(viewKey+':filter',''),[format,setFormat]=useViewState(viewKey+':format','all'),[freeOnly,setFreeOnly]=useViewState(viewKey+':free',false),[selected,setSelected]=useState(new Set()),[page,setPage]=useViewState(viewKey+':page',1),[working,setWorking]=useState(false);
  const scrollRef=useViewScroll(viewKey,search.isComplete&&!loading&&responses.length>0);
@@ -30,7 +30,7 @@ export default function ClassicSearchResults({search,disabled,creating,removing,
   if(search.isComplete){setLoading(true);(async()=>{
    let result=[];
    for(let attempt=0;attempt<4&&!stopped;attempt++){
-    result=await searches.getResponses({id:search.id});
+    result=await searches.getResponses({id:search.id,cache:true});
     if(result?.length||!(search.fileCount||search.lockedFileCount))break;
     await new Promise(resolve=>setTimeout(resolve,250));
    }
@@ -47,7 +47,7 @@ export default function ClassicSearchResults({search,disabled,creating,removing,
   const result=responses.filter(r=>!isSourceBlocked(r.username)&&(!freeOnly||r.hasFreeUploadSlot))
    .sort((a,b)=>Number(b.hasFreeUploadSlot)-Number(a.hasFreeUploadSlot)||b.uploadSpeed-a.uploadSpeed)
    .flatMap(response=>{const result=searches.filterResponse({response,filters});return [...(result.files||[]).map(file=>({username:response.username,response,file,locked:false})),...(result.lockedFiles||[]).map(file=>({username:response.username,response,file,locked:true}))];});
-  return sort.key?result.sort((a,b)=>(sort.desc?-1:1)*compareValues(value(a,sort.key),value(b,sort.key))):result;
+  return sort.key?result.map(row=>({row,value:value(row,sort.key)})).sort((a,b)=>(sort.desc?-1:1)*compareValues(a.value,b.value)).map(entry=>entry.row):result;
  },[responses,filter,format,freeOnly,sort]);
  const chosen=rows.filter(r=>selected.has(key(r))&&!r.locked),first=chosen[0];
  const sameFolder=!!first&&chosen.every(r=>r.username===first.username&&getDirectoryName(r.file.filename)===getDirectoryName(first.file.filename));
@@ -61,24 +61,16 @@ export default function ClassicSearchResults({search,disabled,creating,removing,
    setNotice(t('{0} file(s) added to downloads',[count]));setSelected(new Set());
   }catch(e){setError(errorText(e));}finally{setWorking(false);}
  };
- const downloadFolder=async()=>{
-  if(!sameFolder||working)return;setWorking(true);setError('');
-  try{const directory=getDirectoryName(first.file.filename),result=await getDirectoryContents({username:first.username,directory});
-   const root=result?.find(d=>d.name===directory)||result?.[0];if(!root?.files?.length)throw new Error(t('No files match this filter'));
-   if(root.files.length>5000)throw new Error(t('Maximum number of selected files is limited to {0}. Narrow your selection.',[5000]));
-   const separator=directory.includes('\\')?'\\':'/';
-   await transfers.download({username:first.username,files:root.files.map(file=>({filename:directory+separator+getFileName(file.filename),size:file.size}))});
-   setNotice(t('{0} file(s) added to downloads',[root.files.length]));setSelected(new Set());
-  }catch(e){setError(errorText(e));}finally{setWorking(false);}
- };
+ const downloadFolder=()=>{if(sameFolder&&!working)setFolder({username:first.username,directory:getDirectoryName(first.file.filename)});};
  const browse=(row,folder=false)=>history.push({pathname:`${urlBase}/browse`,state:{user:row.username,directory:folder?getDirectoryName(row.file.filename):undefined}});
  const selectRow=(row,event)=>{if(row.locked)return;const id=key(row);setSelected(old=>{if(event.shiftKey&&anchor){const a=visible.findIndex(r=>key(r)===anchor),b=visible.findIndex(r=>key(r)===id);if(a>=0&&b>=0){const next=new Set(event.ctrlKey||event.metaKey?old:[]);visible.slice(Math.min(a,b),Math.max(a,b)+1).filter(r=>!r.locked).forEach(r=>next.add(key(r)));return next;}}if(event.ctrlKey||event.metaKey){const next=new Set(old);next.has(id)?next.delete(id):next.add(id);return next;}return new Set([id]);});if(!event.shiftKey)setAnchor(id);};
  const toggle=(row,checked)=>setSelected(old=>{const next=new Set(old);checked?next.add(key(row)):next.delete(key(row));return next;});
  return <section className="classic-search-results" ref={scrollRef}>
+  {folder&&<DownloadFolderDialog username={folder.username} directory={folder.directory} onClose={()=>setFolder(null)} onQueued={count=>{setNotice(t('{0} file(s) added to downloads',[count]));setSelected(new Set());}}/>}
   {messageUser&&<PrivateMessageComposer key={messageUser} username={messageUser} onClose={()=>setMessageUser(null)}/>}
-  <ClassicContextMenu position={menu} onClose={()=>setMenu(null)} items={menu?[{label:t('Download selection'),disabled:disabled||working||!chosen.length,action:()=>download(chosen)},{label:t('Download folder'),disabled:disabled||working||!sameFolder,action:downloadFolder},{label:t('Open containing folder'),action:()=>browse(menu.row,true)},{label:t('Browse files'),action:()=>browse(menu.row)},{label:t('Send Private Message'),action:()=>setMessageUser(menu.row.username)},{label:t('Add user'),disabled:isFavorite(menu.row.username),action:()=>{if(!isFavorite(menu.row.username))toggleFavorite(menu.row.username);setNotice(t('User added'));}},{label:t('User information'),action:()=>history.push({pathname:`${urlBase}/user-info`,state:{user:menu.row.username}})}]:[]}/>
+  <ClassicContextMenu title={menu?.row?getFileName(menu.row.file.filename):undefined} position={menu} onClose={()=>setMenu(null)} items={menu?[{label:t('Download selection'),disabled:disabled||working||!chosen.length,action:()=>download(chosen)},{label:t('Download folder'),disabled:disabled||working||!sameFolder,action:downloadFolder},{label:t('Open containing folder'),action:()=>browse(menu.row,true)},{label:t('Browse files'),action:()=>browse(menu.row)},{label:t('Send Private Message'),action:()=>setMessageUser(menu.row.username)},{label:t('Add user'),disabled:isFavorite(menu.row.username),action:()=>{if(!isFavorite(menu.row.username))toggleFavorite(menu.row.username);setNotice(t('User added'));}},{label:t('User information'),action:()=>history.push({pathname:`${urlBase}/user-info`,state:{user:menu.row.username}})}]:[]}/>
   <div className="classic-search-caption"><strong>{search.searchText}</strong><div><Button size="mini" icon="refresh" content={t('Search again')} disabled={disabled||creating||!search.isComplete} onClick={()=>onCreate({navigate:true,search:search.searchText})}/><Button size="mini" icon="bookmark outline" content={t('Save search')} onClick={()=>{saveWish(search.searchText);setNotice(t('Search saved'));}}/><Button size="mini" icon={search.isComplete?'close':'stop'} content={t(search.isComplete?'Close search':'Stop')} disabled={removing||stopping} onClick={()=>search.isComplete?onRemove(search):onStop(search)}/></div></div>
-  <div className="classic-transfer-toolbar"><Button size="small" color="green" icon="download" content={t('Download selection')} loading={working} disabled={disabled||working||!chosen.length} onClick={()=>download(chosen)}/><Button size="small" icon="folder open outline" content={t('Download folder')} disabled={disabled||working||!sameFolder} onClick={downloadFolder}/>{first&&<Button as={Link} size="small" icon="user" content={t('Browse files')} to={{pathname:`${urlBase}/browse`,state:{user:first.username}}}/>}</div>
+  <div className="classic-transfer-toolbar classic-search-actions"><Button size="small" color="green" icon="download" content={t('Download selection')} loading={working} disabled={disabled||working||!chosen.length} onClick={()=>download(chosen)}/><Button size="small" icon="folder open outline" content={t('Download folder')} disabled={disabled||working||!sameFolder} onClick={downloadFolder}/>{first&&<Button as={Link} size="small" icon="user" content={t('Browse files')} to={{pathname:`${urlBase}/browse`,state:{user:first.username}}}/>}</div>
   <div className="classic-transfer-filterbar"><Input size="small" icon="filter" placeholder={t('Filter')} value={filter} onChange={(_,d)=>{setFilter(d.value);setPage(1);setSelected(new Set());}}/>
    <Dropdown className="classic-format-filter" compact selection aria-label={t('Format')} value={format} options={[{key:'all',value:'all',text:t('All')},{key:'lossless',value:'islossless',text:t('Lossless')},{key:'mp3',value:'.mp3',text:'MP3'}]} onChange={(_,d)=>{setFormat(d.value);setPage(1);setSelected(new Set());}}/>
    <Checkbox label={t('Free upload slots only')} checked={freeOnly} onChange={(_,d)=>{setFreeOnly(d.checked);setPage(1);setSelected(new Set());}}/>
@@ -88,7 +80,7 @@ export default function ClassicSearchResults({search,disabled,creating,removing,
   <div className="classic-transfer-table" data-scroll-region="results"><Table compact selectable unstackable className="classic-resizable-table"><Table.Header><Table.Row>
    <Table.HeaderCell collapsing><Checkbox aria-label={t('Select visible files')} checked={!!available.length&&available.every(r=>selected.has(key(r)))} onChange={(_,d)=>setSelected(old=>{const next=new Set(old);available.forEach(r=>d.checked?next.add(key(r)):next.delete(key(r)));return next;})}/></Table.HeaderCell>
    {['File','User','Directory','Size','Quality','Length','Speed','Queue'].map(label=><ClassicColumn key={label} name={label} columns={columns} sort={sort} onSort={changeSort}/>)}
-  </Table.Row></Table.Header><Table.Body>{shown.map(row=><Table.Row key={key(row)} active={selected.has(key(row))} className={row.locked?'classic-locked':''} onClick={event=>{if(!event.target.closest?.("a,input,label,button,.checkbox"))selectRow(row,event);}} onContextMenu={event=>{event.preventDefault();if(!selected.has(key(row)))setSelected(row.locked?new Set():new Set([key(row)]));setMenu({x:event.clientX,y:event.clientY,row});}} tabIndex={0} onKeyDown={event=>{if(event.key==='ContextMenu'||(event.shiftKey&&event.key==='F10')){event.preventDefault();const box=event.currentTarget.getBoundingClientRect();if(!selected.has(key(row)))setSelected(row.locked?new Set():new Set([key(row)]));setMenu({x:box.left+40,y:box.top,row});}else if(event.key===' '){event.preventDefault();selectRow(row,event);}}} onDoubleClick={()=>!row.locked&&!disabled&&!working&&download([row])}>
+  </Table.Row></Table.Header><Table.Body>{shown.map(row=><Table.Row key={key(row)} active={selected.has(key(row))} className={row.locked?'classic-locked':''} onClick={event=>{if(!event.target.closest?.("a,input,label,button,.checkbox"))selectRow(row,event);}} onContextMenu={event=>{event.preventDefault();if(!selected.has(key(row)))setSelected(row.locked?new Set():new Set([key(row)]));setMenu({x:event.clientX,y:event.clientY,row});}} tabIndex={0} onKeyDown={event=>{if(event.key==='ContextMenu'||(event.shiftKey&&event.key==='F10')){event.preventDefault();const box=event.currentTarget.getBoundingClientRect();if(!selected.has(key(row)))setSelected(row.locked?new Set():new Set([key(row)]));setMenu({x:box.left+40,y:box.top,row});}else if(event.key==='Enter'&&!row.locked&&!disabled&&!working){event.preventDefault();download(selected.has(key(row))?chosen:[row]);}else if(event.key===' '){event.preventDefault();selectRow(row,event);}}} onDoubleClick={()=>!row.locked&&!disabled&&!working&&download([row])}>
    <Table.Cell collapsing><Checkbox aria-label={`${t('Select')} ${getFileName(row.file.filename)}`} disabled={row.locked||working} checked={selected.has(key(row))} onChange={(_,d)=>toggle(row,d.checked)}/></Table.Cell>
    <Table.Cell className="classic-file-cell" title={row.file.filename}>{row.locked?'🔒 ':''}{getFileName(row.file.filename)}</Table.Cell>
    <Table.Cell><Link to={{pathname:`${urlBase}/browse`,state:{user:row.username}}}>{row.username}</Link></Table.Cell>

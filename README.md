@@ -33,7 +33,7 @@ slskprime is an independent frontend based on the slskd 0.26.2 web interface. It
 
 Open **System → Options** for the settings form. Download folders, per-user organization and transfer limits have regular fields. Open **System → Shares** to add or remove shared folders and inspect/rescan indexed files. Paths must be available to the backend (inside its container when using Docker); adding a share does not create a Docker mount. Save explicitly to apply a change. Existing files are not moved. The YAML editor and technical application information remain under **Options → Advanced configuration**.
 
-Right-click a transfer or contact for its peer actions. A private message is only sent after you enter text and click **Send**. Filters, sort order, expanded groups and scroll positions are retained in this browser session.
+Right-click search results, remote files and folders, directory-tree entries, transfers/groups, contacts or room users for contextual actions. Folder downloads first show their contents for review; files are queued only after confirmation. Double-click a folder to open it or a file to download it. Ctrl/Shift multi-selection and Shift+F10 are supported. A private message is only sent after you enter text and click **Send**. Filters, sort order, expanded groups and scroll positions are retained in this browser session.
 
 Use the **Language** selector in the top toolbar or on the sign-in screen. Ten languages are included: English, Simplified Mandarin Chinese, Hindi, Spanish, Arabic, French, Bengali, Brazilian Portuguese, Indonesian and Urdu. English is the default. The choice is saved in this browser and changing it reloads the frontend; server transfers keep running. Arabic and Urdu set right-to-left text direction. Preferences backups include the selected language.
 
@@ -56,7 +56,7 @@ Saved searches can repeat every 30 minutes, one hour or three hours while the ap
 Download the prebuilt UI and checksum from [Releases](https://github.com/moskwen/slskprime/releases). If your backend already serves a custom UI directory, clone this repository and run:
 
 ```sh
-sh scripts/install-ui.sh /absolute/path/to/existing/ui-directory v0.7.1
+sh scripts/install-ui.sh /absolute/path/to/existing/ui-directory v0.8.0
 ```
 
 The installer verifies the checksum, backs up the UI directory and installs without deleting existing files. It preserves local installation contacts. It does not touch the container, credentials, downloads or shares. No restart is needed when the content path is unchanged.
@@ -77,7 +77,7 @@ Compose builds a one-shot frontend exporter, then starts the official, unmodifie
 ```sh
 git clone https://github.com/moskwen/slskprime.git
 cd slskprime
-git checkout v0.7.1
+git checkout v0.8.0
 cp .env.example .env
 mkdir -p appdata downloads/complete downloads/incomplete
 ```
@@ -141,3 +141,5 @@ Optional `installation-contacts.json` can contain a JSON array of usernames besi
 Origin: [slskd 0.26.2 frontend](https://github.com/slskd/slskd/tree/0.26.2/src/web), JP Dillingham and contributors. Modifications: slskprime contributors, 2026.
 
 Licensed under **AGPL-3.0-only with the upstream Additional Terms**, reproduced completely in [LICENSE](LICENSE). Retain license, attribution and modification notices. Font licenses are in `third-party-licenses/`. The interface links to its corresponding source. This is not an official Soulseek or slskd product, and neither project endorses it.
+
+Completed search-response caching is bounded to four searches / 100,000 file entries and isolated by authenticated session. Recent remote browse caches are bounded by user and file count. Large directory and contact lists are paginated; descendant files are collected only for an explicit folder download. These changes reduce repeated frontend work; live performance still depends on the backend, network and remote peer.

@@ -5,7 +5,7 @@ export const getInfo = ({ username }) => {
 };
 
 export const getStatus = ({ username }) => {
-  return api.get(`/users/${encodeURIComponent(username)}/status`);
+  return api.get(`/users/${encodeURIComponent(username)}/status`,{timeout:6000});
 };
 
 export const getEndpoint = ({ username }) => {

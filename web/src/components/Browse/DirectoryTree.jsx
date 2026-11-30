@@ -99,6 +99,7 @@ const TreeRow = ({
   isSearching,
   node,
   onSelect,
+  onContextMenu,
   onToggle,
   selected,
 }) => {
@@ -116,6 +117,9 @@ const TreeRow = ({
   return (
     <Table.Row
       className="browse-folderlist-row"
+      tabIndex={0}
+      onContextMenu={e=>onContextMenu?.(e,node)}
+      onKeyDown={e=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();onContextMenu?.(e,node);}else if(e.key==='Enter'){e.preventDefault();onSelect(e,node);}}}
       onClick={(e) => onSelect(e, node)}
     >
       <Table.Cell
@@ -158,7 +162,7 @@ const TreeRow = ({
 };
 
 const DirectoryTree = forwardRef(
-  ({ onSelect, selectedDirectoryName, tree,stateKey='default' }, ref) => {
+  ({ onSelect,onContextMenu, selectedDirectoryName, tree,stateKey='default' }, ref) => {
     const parentRef = useRef(null);
     const treeKey='browse-tree:'+stateKey;
     const [expandedPaths,setExpandedPaths]=useState(()=>new Set(readView(treeKey+':expanded',[])));
@@ -335,7 +339,7 @@ const DirectoryTree = forwardRef(
             }
             label={{ content: t("Filter"), icon: 'filter' }}
             onChange={(_, { value }) => setSearchInput(value)}
-            placeholder={t("lackluster container")}
+            placeholder={t('Filter folders')}
             value={searchInput}
           />
           <Button
@@ -380,6 +384,7 @@ const DirectoryTree = forwardRef(
                     key={vi.key}
                     node={node}
                     onSelect={onSelect}
+                    onContextMenu={onContextMenu}
                     onToggle={handleToggle}
                     selected={node.name === selectedDirectoryName}
                   />

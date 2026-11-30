@@ -401,5 +401,19 @@
   "Invalid configuration": "Configuração inválida",
   "Advanced configuration": "Configuração avançada",
   "Speed is in KiB/s. Set any limit to zero for unlimited.": "Velocidade em KiB/s. Use zero em qualquer limite para deixá-lo ilimitado.",
-  "Some server changes may require a reconnect or restart. Check System → Options → Advanced after saving.": "Algumas mudanças no servidor podem exigir reconexão ou reinicialização. Confira Sistema → Opções → Avançado após salvar."
+  "Some server changes may require a reconnect or restart. Check System → Options → Advanced after saving.": "Algumas mudanças no servidor podem exigir reconexão ou reinicialização. Confira Sistema → Opções → Avançado após salvar.",
+  "Actions": "Ações",
+  "Parent folder": "Pasta anterior",
+  "Folder actions": "Ações da pasta",
+  "Folder": "Pasta",
+  "Copy filename": "Copiar nome do arquivo",
+  "Copy folder path": "Copiar caminho da pasta",
+  "Filter folders": "Filtrar pastas",
+  "Refresh": "Atualizar",
+  "Right-click for file and user actions": "Botão direito: ações do arquivo e do usuário",
+  "Review the folder contents, then choose which files to download.": "Confira o conteúdo da pasta e escolha os arquivos antes de baixar.",
+  "Filter folder files": "Filtrar arquivos da pasta",
+  "The requested folder was not returned by this user.": "O usuário não retornou a pasta solicitada.",
+  "Not checked": "Não verificado",
+  "Open folder": "Abrir pasta"
 }

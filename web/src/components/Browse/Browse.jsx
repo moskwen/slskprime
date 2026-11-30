@@ -18,11 +18,16 @@ import './Browse.css';
 import * as users from '../../lib/users';
 import PlaceholderSegment from '../Shared/PlaceholderSegment';
 import DirectoryTree from './DirectoryTree';
-import Selection from './Selection';
+import Selection,{folderFiles} from './Selection';
+import ClassicContextMenu from '../Shared/ClassicContextMenu';
+import DownloadFolderDialog from '../Shared/DownloadFolderDialog';
+import PrivateMessageComposer from '../Shared/PrivateMessageComposer';
+import {isFavorite,toggleFavorite} from '../StudioFavorites';
+import {urlBase} from '../../config';
 import React, { Component } from 'react';
 import { withRouter } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { Card, Icon, Input, Loader, Segment } from 'semantic-ui-react';
+import { Button,Card, Icon, Input, Loader, Segment } from 'semantic-ui-react';
 
 const openBrowseDb = () =>
   new Promise((resolve, reject) => {
@@ -86,7 +91,7 @@ export class Browse extends Component {
   constructor(props) {
     super(props);
 
-    this.state = initialState;
+    this.state = {...initialState,treeMenu:null,folderPreview:null,messageUser:null};
     this.sessions = browseSessions;
     this.directoryTreeRef = React.createRef();
   }
@@ -105,7 +110,7 @@ export class Browse extends Component {
       this.setState({ username: this.props.location.state.user }, () => this.browse(this.props.location.state.user));
     }
 
-    document.addEventListener('keyup', this.keyUp, false);
+
   }
 
   componentDidUpdate(previousProps) {
@@ -116,15 +121,15 @@ export class Browse extends Component {
   componentWillUnmount() {
     clearInterval(this.state.interval);
     this.setState({ interval: undefined });
-    document.removeEventListener('keyup', this.keyUp, false);
+
   }
 
-  browse = async (requestedUsername) => {
+  browse = async (requestedUsername,force=false) => {
     const username = typeof requestedUsername === 'string' ? requestedUsername : this.inputtext.inputRef.current.value;
     if(this.state.browseState==='pending')return;
     if(this.state.username&&this.state.browseState==='complete')this.sessions.set(this.state.username,{...this.state});
-    const cached=this.sessions.get(username);
-    if(cached){this.setState({...cached,interval:this.state.interval},()=>{this.saveState();this.saveTree();const path=this.props.location.state?.user===username?this.props.location.state?.directory:undefined;if(path)this.handleDirectoryNavigate(path);});return;}
+    const cached=force?null:this.sessions.get(username);
+    if(cached){this.setState({...cached,interval:this.state.interval},()=>{this.saveState();const path=this.props.location.state?.user===username?this.props.location.state?.directory:undefined;if(path)this.handleDirectoryNavigate(path);});return;}
     this.inputtext.inputRef.current.value = username;
     this.setState({ browseError: undefined, browseState: 'pending', username });
 
@@ -200,12 +205,13 @@ export class Browse extends Component {
 
   saveState = () => {
     if(this.state.username&&this.state.browseState==='complete'){
-      this.sessions.set(this.state.username,{...this.state});
-      if(this.sessions.size>10)this.sessions.delete(this.sessions.keys().next().value);
+      this.sessions.delete(this.state.username);this.sessions.set(this.state.username,{...this.state});
+      const fileCount=()=>[...this.sessions.values()].reduce((sum,entry)=>sum+(entry.info?.files||0)+(entry.info?.lockedFiles||0),0);
+      while(this.sessions.size>1&&(this.sessions.size>10||fileCount()>250000))this.sessions.delete(this.sessions.keys().next().value);
     }
     this.inputtext.inputRef.current.value = this.state.username;
     this.inputtext.inputRef.current.disabled =
-      this.state.browseState !== 'idle';
+      this.state.browseState === 'pending';
 
     try {
       const { browseError, browseState, info, selected, separator, username } =
@@ -253,6 +259,8 @@ export class Browse extends Component {
         });
       }
 
+      const cached=this.sessions.get(meta?.username);
+      if(cached){this.setState({...cached,browseLoading:false});return;}
       const saved = await idbGet('current');
 
       if (!saved && !meta) {
@@ -409,12 +417,7 @@ export class Browse extends Component {
           />
         </div>
         <Input
-          action={
-            !pending &&
-            (browseState === 'idle'
-              ? { icon: 'search', onClick: this.browse }
-              : { color: 'red', icon: 'x', onClick: this.clear })
-          }
+          action={{icon:'search',onClick:this.browse,disabled:pending}}
           className="search-input"
           disabled={pending}
           input={
@@ -428,8 +431,9 @@ export class Browse extends Component {
           onKeyUp={(event) => (event.key === 'Enter' ? this.browse() : '')}
           placeholder={t("Username")}
           ref={(input) => (this.inputtext = input)}
-          size="big"
+          size="small"
         />
+        <Button size="small" icon="refresh" title={t('Refresh')} disabled={pending||!this.state.username} onClick={()=>this.browse(this.state.username,true)}/>
       </Segment>
     );
   }
@@ -456,6 +460,7 @@ export class Browse extends Component {
             </Card.Meta>
             <div className="browse-tree-wrapper">
               <DirectoryTree key={username} stateKey={username}
+                onContextMenu={(event,node)=>{event.preventDefault();const box=event.currentTarget.getBoundingClientRect();this.setState({treeMenu:{x:event.clientX||box.left+40,y:event.clientY||box.top,node}});}}
                 onSelect={(_, value) => this.selectDirectory(value)}
                 ref={this.directoryTreeRef}
                 selectedDirectoryName={selected?.directoryName}
@@ -474,6 +479,7 @@ export class Browse extends Component {
             name={selected.directoryName}
             node={selectedDirectory}
             onClose={this.handleDeselectDirectory}
+            onDirectoryNavigate={this.handleDirectoryNavigate}
             onStateChange={this.handleStateChange}
             separator={separator}
             username={username}
@@ -516,9 +522,20 @@ export class Browse extends Component {
       ? this.findDirectoryByPath(selected.directoryName, tree)
       : null;
     const pending = browseState === 'pending';
+    const treeMenuNode=this.state.treeMenu?.node;
 
     return (
-      <div className="search-container">
+      <div className="search-container classic-browse">
+        <ClassicContextMenu position={this.state.treeMenu} title={this.state.treeMenu?.node.name} onClose={()=>this.setState({treeMenu:null})} items={this.state.treeMenu?[
+          {label:t('Open folder'),action:()=>this.handleDirectoryNavigate(treeMenuNode.name)},
+          {label:t('Download folder'),disabled:treeMenuNode.locked,action:()=>{const node=treeMenuNode;this.setState({folderPreview:{directory:node.name,files:folderFiles(node,this.state.separator)}});}},
+          {label:t('Send Private Message'),action:()=>this.setState({messageUser:this.state.username})},
+          {label:t('Add user'),disabled:isFavorite(this.state.username),action:()=>{if(!isFavorite(this.state.username))toggleFavorite(this.state.username);}},
+          {label:t('User information'),action:()=>this.props.history.push({pathname:`${urlBase}/user-info`,state:{user:this.state.username}})}
+        ]:[]}/>
+        {this.state.folderPreview&&<DownloadFolderDialog username={this.state.username} directory={this.state.folderPreview.directory} files={this.state.folderPreview.files} onClose={()=>this.setState({folderPreview:null})}/>}
+        {this.state.messageUser&&<PrivateMessageComposer username={this.state.messageUser} onClose={()=>this.setState({messageUser:null})}/>}
+
         <nav className="classic-browse-tabs" aria-label={t('Open users')}>
           {[...new Set([...this.sessions.keys(),this.state.username])].filter(Boolean).map(name=><button type="button" key={name} aria-pressed={name===this.state.username} disabled={pending} onClick={()=>this.browse(name)}>{name}</button>)}
         </nav>

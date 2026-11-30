@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0 — 2026-11-30
+
+- Complete right-click actions on remote files, folders, directory-tree entries, transfer groups and room users. Preserve multi-selection and support the keyboard context-menu key / Shift+F10.
+- Add a folder-content preview before enqueueing folder downloads, including files missing from search hits. Nothing is queued until the user confirms the selection.
+- Use an explorer-style remote file pane: single-click selection, Ctrl/Shift multi-selection, double-click/Enter to open a folder or download a file, and a parent-folder button.
+- Group context-menu commands with icons and separators; retain menu keyboard focus across background updates.
+- Flatten only the current directory, collect descendants on explicit folder download, and paginate large file/contact lists.
+- Cache completed search responses with bounded size and authenticated-session isolation. Reuse in-memory browses before loading IndexedDB; cache recent presence checks and poll quiet transfer lists less often without repainting unchanged data.
+- Compact navigation, toolbars and tables, add sticky headers and replace the confusing folder-filter placeholder.
+- Keep the configured per-user download destination; no custom destination override is used by file-browser downloads.
+
 ## 0.7.1 — 2026-11-17
 
 - Remove the technical Info tab from the main System navigation. System now opens on Options.
