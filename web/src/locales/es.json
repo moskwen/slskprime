@@ -427,5 +427,7 @@
   "Block user": "Block user",
   "Hide messages from this user in this browser? Message history is kept.": "Hide messages from this user in this browser? Message history is kept.",
   "Show messages from this user again?": "Show messages from this user again?",
-  "Confirm": "Confirm"
+  "Confirm": "Confirm",
+  "Some user information is unavailable. You can still use the user actions.": "Some user information is unavailable. You can still use the user actions.",
+  "Retry": "Retry"
 }

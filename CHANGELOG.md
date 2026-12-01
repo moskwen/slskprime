@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 — Resilient user profiles
+
+- Keep user actions available when profile, presence or endpoint requests fail. Render successful responses independently, use bounded request timeouts, and offer retry.
+- Show unknown upload-slot status accurately and discard responses after leaving a profile.
+
+
 ## 0.9.0 — User controls and readable profiles
 
 - Fix dark-theme profile text and show the real free-upload-slot status.

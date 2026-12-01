@@ -427,5 +427,7 @@
   "Remove this user from the explicit blacklist? Other blocking rules may still apply.": "Remover este usuário da lista de bloqueio explícito? Outras regras de bloqueio ainda podem ser aplicadas.",
   "Hide messages from this user in this browser? Message history is kept.": "Ocultar mensagens deste usuário neste navegador? O histórico será preservado.",
   "Show messages from this user again?": "Voltar a mostrar mensagens deste usuário?",
-  "Remove this user from your browser user list? Downloads and files are kept.": "Remover este usuário da lista deste navegador? Downloads e arquivos serão preservados."
+  "Remove this user from your browser user list? Downloads and files are kept.": "Remover este usuário da lista deste navegador? Downloads e arquivos serão preservados.",
+  "Some user information is unavailable. You can still use the user actions.": "Algumas informações do usuário não estão disponíveis. Você ainda pode usar as ações do usuário.",
+  "Retry": "Tentar novamente"
 }

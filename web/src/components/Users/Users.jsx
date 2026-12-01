@@ -4,14 +4,16 @@ import { activeUserInfoKey } from '../../config';
 import * as users from '../../lib/users';
 import PlaceholderSegment from '../Shared/PlaceholderSegment';
 import User from './User';
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Icon, Input, Item, Loader, Segment } from 'semantic-ui-react';
+import { Button, Icon, Input, Item, Loader, Message, Segment } from 'semantic-ui-react';
 
 const Users = () => {
   const location = useLocation();
   const inputRef = useRef();
+  const requestedUser=useRef();
   const [user, setUser] = useState();
+  const [attempt,setAttempt]=useState(0);
   const [usernameInput, setUsernameInput] = useState();
   const [selectedUsername, setSelectedUsername] = useState(undefined);
   // eslint-disable-next-line react/hook-use-state
@@ -36,15 +38,7 @@ const Users = () => {
     setInputFocus();
   };
 
-  const keyUp = (event) => (event.key === 'Escape' ? clear() : '');
-
-  useLayoutEffect(() => {
-    document.removeEventListener('keyup', keyUp, false);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
   useEffect(() => {
-    document.addEventListener('keyup', keyUp, false);
-
     const storedUsername =
       location.state?.user || localStorage.getItem(activeUserInfoKey);
 
@@ -55,30 +49,21 @@ const Users = () => {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    const fetchUser = async () => {
-      if (!selectedUsername) {
-        return;
-      }
-
-      setStatus({ error: undefined, fetching: true });
-
-      try {
-        const [info, status, endpoint] = await Promise.all([
-          users.getInfo({ username: selectedUsername }),
-          users.getStatus({ username: selectedUsername }),
-          users.getEndpoint({ username: selectedUsername }),
-        ]);
-
-        localStorage.setItem(activeUserInfoKey, selectedUsername);
-        setUser({ ...info.data, ...status.data, ...endpoint.data });
-        setStatus({ error: undefined, fetching: false });
-      } catch (fetchError) {
-        setStatus({ error: fetchError, fetching: false });
-      }
-    };
-
-    fetchUser();
-  }, [selectedUsername]);
+    if (!selectedUsername) return;
+    let cancelled=false,remaining=3,failures=0;
+    if(requestedUser.current!==selectedUsername){setUser({});requestedUser.current=selectedUsername;}
+    setStatus({error:undefined,fetching:true});
+    localStorage.setItem(activeUserInfoKey,selectedUsername);
+    for(const request of [users.getInfo,users.getStatus,users.getEndpoint]) {
+      Promise.resolve().then(()=>request({username:selectedUsername})).then(result=>{
+        if(!cancelled)setUser(previous=>({...previous,...result.data}));
+      }).catch(()=>{failures++;}).finally(()=>{
+        remaining--;
+        if(!cancelled)setStatus({error:failures>0,fetching:remaining>0});
+      });
+    }
+    return()=>{cancelled=true;};
+  }, [selectedUsername,attempt]);
 
   return (
     <div className="users-container">
@@ -94,8 +79,7 @@ const Users = () => {
         </div>
         <Input
           action={
-            !fetching &&
-            (user == null
+            (!selectedUsername
               ? {
                   icon: 'search',
                   onClick: () => setSelectedUsername(usernameInput),
@@ -103,11 +87,10 @@ const Users = () => {
               : { color: 'red', icon: 'x', onClick: clear })
           }
           className="users-input"
-          disabled={fetching}
           input={
             <input
               data-lpignore="true"
-              disabled={Boolean(user) || fetching}
+              disabled={Boolean(selectedUsername)}
               placeholder={t("Username")}
               type="search"
             />
@@ -115,25 +98,17 @@ const Users = () => {
           loading={fetching}
           onChange={(event) => setUsernameInput(event.target.value)}
           onKeyUp={(event) =>
-            event.key === 'Enter' ? setSelectedUsername(usernameInput) : ''
+            event.key === 'Escape'?clear():event.key === 'Enter'&&!selectedUsername ? setSelectedUsername(usernameInput) : ''
           }
           placeholder={t("Username")}
           ref={inputRef}
           size="big"
         />
       </Segment>
-      {fetching ? (
-        <Loader
-          active
-          className="search-loader"
-          inline="centered"
-          size="big"
-        />
-      ) : (
-        <div>
-          {error ? (
-            <span>{t("Failed to retrieve information for {0}", [selectedUsername])}</span>
-          ) : user == null ? (
+      <div>
+          {error&&<Message warning role="status"><p>{t("Some user information is unavailable. You can still use the user actions.")}</p><Button size="small" icon="redo" content={t('Retry')} onClick={()=>setAttempt(value=>value+1)} disabled={fetching}/></Message>}
+          {fetching&&<Loader active inline size="small"/>}
+          {!selectedUsername ? (
             <PlaceholderSegment
               caption={t("No user info to display")}
               icon="users"
@@ -149,7 +124,6 @@ const Users = () => {
             </Segment>
           )}
         </div>
-      )}
     </div>
   );
 };

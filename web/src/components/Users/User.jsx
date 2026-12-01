@@ -45,8 +45,8 @@ const Presence = ({ presence }) => {
 
 const FreeUploadSlot = ({ hasFreeUploadSlot }) => (
   <Icon
-    color={hasFreeUploadSlot ? 'green' : 'red'}
-    name={hasFreeUploadSlot ? 'check' : 'close'}
+    color={hasFreeUploadSlot==null?'grey':hasFreeUploadSlot?'green':'red'}
+    name={hasFreeUploadSlot==null?'question':hasFreeUploadSlot?'check':'close'}
   />
 );
 
@@ -77,7 +77,7 @@ const User = ({
         <Presence presence={presence} />
         {username}
       </Item.Header>
-      <Item.Meta>{t("Free Upload Slot:") + " "}<FreeUploadSlot hasFreeUploadSlot={hasFreeUploadSlot} />{t(", Total Upload Slots:") + " "}{uploadSlots}{t(", Queue Length:") + " "}{queueLength}{t(", IP Address:") + " "}{address}{t(", Port:") + " "}{port}
+      <Item.Meta>{t("Free Upload Slot:") + " "}<FreeUploadSlot hasFreeUploadSlot={hasFreeUploadSlot} />{t(", Total Upload Slots:") + " "}{uploadSlots??'—'}{t(", Queue Length:") + " "}{queueLength??'—'}{t(", IP Address:") + " "}{address??'—'}{t(", Port:") + " "}{port??'—'}
       </Item.Meta>
       <Item.Description>{description || t("No description.")}</Item.Description>
       <Button as={Link} to={{pathname: `${urlBase}/browse`, state:{user:username}}} color="green" icon="folder open outline" content={t("Browse files")} style={{marginTop:16}} />

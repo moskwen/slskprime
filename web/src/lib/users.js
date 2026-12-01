@@ -1,7 +1,7 @@
 import api from './api';
 
 export const getInfo = ({ username }) => {
-  return api.get(`/users/${encodeURIComponent(username)}/info`);
+  return api.get(`/users/${encodeURIComponent(username)}/info`,{timeout:10000});
 };
 
 export const getStatus = ({ username }) => {
@@ -9,7 +9,7 @@ export const getStatus = ({ username }) => {
 };
 
 export const getEndpoint = ({ username }) => {
-  return api.get(`/users/${encodeURIComponent(username)}/endpoint`);
+  return api.get(`/users/${encodeURIComponent(username)}/endpoint`,{timeout:10000});
 };
 
 export const browse = async ({ username }) => {
