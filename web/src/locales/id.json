@@ -415,5 +415,6 @@
   "Filter folder files": "Filter folder files",
   "The requested folder was not returned by this user.": "The requested folder was not returned by this user.",
   "Not checked": "Not checked",
-  "Open folder": "Open folder"
+  "Open folder": "Open folder",
+  "The full folder listing is unavailable. These are the files found in your search.": "The full folder listing is unavailable. These are the files found in your search."
 }

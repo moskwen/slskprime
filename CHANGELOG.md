@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1 — 2026-12-01
+
+- Fix folder-download previews when a peer returns an empty directory listing, or the directory request fails, despite providing search results.
+- Offer the matching search files as an explicitly labelled fallback; never use files from another folder or user. Keep the full directory response when available and require download confirmation.
+
 ## 0.8.0 — 2026-11-30
 
 - Complete right-click actions on remote files, folders, directory-tree entries, transfer groups and room users. Preserve multi-selection and support the keyboard context-menu key / Shift+F10.

@@ -415,5 +415,6 @@
   "Filter folder files": "Filtrar arquivos da pasta",
   "The requested folder was not returned by this user.": "O usuário não retornou a pasta solicitada.",
   "Not checked": "Não verificado",
-  "Open folder": "Abrir pasta"
+  "Open folder": "Abrir pasta",
+  "The full folder listing is unavailable. These are the files found in your search.": "A lista completa da pasta não está disponível. Estes são os arquivos encontrados na sua busca."
 }
