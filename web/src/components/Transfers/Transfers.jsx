@@ -11,6 +11,7 @@ import {urlBase} from '../../config';
 import LoaderSegment from '../Shared/LoaderSegment';
 
 import ClassicContextMenu from '../Shared/ClassicContextMenu';
+import {downloadSnapshotEvent} from '../DownloadNow';
 import PrivateMessageComposer from '../Shared/PrivateMessageComposer';
 import {isFavorite,toggleFavorite} from '../StudioFavorites';
 import {useViewState,useViewScroll} from '../../lib/viewState';
@@ -45,6 +46,7 @@ export default function Transfers({direction,server={}}){
   };
   poll();return()=>{stopped=true;clearTimeout(timer);};
  },[direction]);
+ useEffect(()=>{if(direction==='download'&&!loading)window.dispatchEvent(new CustomEvent(downloadSnapshotEvent,{detail:{groups:data,error:!!error}}));},[data,error,loading,direction]);
  const rows=useMemo(()=>transferRows(data),[data]);
  const visible=useMemo(()=>{const result=transferRows(data,filter,query);return grouped?result.sort((a,b)=>a.username.localeCompare(b.username)||String(a.directory||'').localeCompare(String(b.directory||''))):result;},[data,filter,query,grouped]);
  const pages=Math.max(1,Math.ceil(visible.length/100)),currentPage=Math.min(page,pages),shown=visible.slice((currentPage-1)*100,currentPage*100);

@@ -417,3 +417,17 @@ html body .dashboard .ui.statistics .statistic>.label { font-size:10px!important
 .classic-folder-dialog .ui.table tr.active td,.classic-folder-dialog .ui.table tr.active:hover td {background:var(--dc-20372f,#20372f)!important;color:var(--dc-d9dfe8,#d9dfe8)!important;}
 .classic-folder-dialog .ui.table td {padding:8px 10px!important;}
 .classic-browser-table .ui.checkbox {min-height:16px;}
+
+/* Current transfers stay with the primary tabs, including on the Downloads page. */
+.download-now {display:flex;align-items:center;gap:14px;padding:9px 18px;min-height:44px;background:var(--dc-172320,#172320);border-top:1px solid var(--dc-30433f,#30433f);color:var(--dc-d9dfe8,#d9dfe8);font-size:12px;}
+.download-now-label {display:flex;align-items:center;gap:8px;flex-shrink:0;color:var(--dc-d9dfe8,#d9dfe8)!important;}
+.download-now-label strong {color:var(--dc-83e6cb,#83e6cb);font-variant-numeric:tabular-nums;min-width:85px;}
+.download-now-file {display:flex;align-items:center;gap:10px;flex:1;min-width:0;}
+.download-now-file span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.download-now-file small {opacity:.75;white-space:nowrap;}
+.download-now-progress {width:140px;height:5px;flex-shrink:0;border-radius:4px;background:var(--dc-28313d,#28313d);overflow:hidden;}
+.download-now-progress>span {display:block;height:100%;background:var(--dc-83e6cb,#83e6cb);transition:width .3s;}
+.download-now-percent {min-width:34px;text-align:right;font-variant-numeric:tabular-nums;}
+.download-now-count {white-space:nowrap;opacity:.85;}
+.classic-transfer-table {max-height:calc(100vh - 309px);}
+@media(max-width:850px){.download-now{gap:8px;padding:9px 10px;flex-wrap:wrap;}.download-now-file{order:3;flex-basis:100%;}.download-now-progress{flex:1;width:60px;}.download-now-count{font-size:11px;}.classic-transfer-table{max-height:55vh;}}

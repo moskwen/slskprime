@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0 — Persistent download activity
+
+- Show current file, source user, combined speed, weighted progress, active count and queue count in a permanent bar below the primary tabs.
+- Keep the bar visible when scrolling and on the Downloads page; reuse transfer-list snapshots there to avoid duplicate polling.
+- Pause background polling in hidden tabs and mark unavailable snapshots rather than displaying them as current.
+
+
 ## 0.9.1 — Resilient user profiles
 
 - Keep user actions available when profile, presence or endpoint requests fail. Render successful responses independently, use bounded request timeouts, and offer retry.

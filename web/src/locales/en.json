@@ -429,5 +429,9 @@
   "Show messages from this user again?": "Show messages from this user again?",
   "Confirm": "Confirm",
   "Some user information is unavailable. You can still use the user actions.": "Some user information is unavailable. You can still use the user actions.",
-  "Retry": "Retry"
+  "Retry": "Retry",
+  "Current downloads": "Current downloads",
+  "Active download progress": "Active download progress",
+  "Download status could not be refreshed": "Download status could not be refreshed",
+  "No active downloads": "No active downloads"
 }

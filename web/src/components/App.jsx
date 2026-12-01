@@ -35,6 +35,7 @@ import * as session from '../lib/session';
 import { isPassthroughEnabled } from '../lib/token';
 import AppContext from './AppContext';
 import AppFooter from './AppFooter';
+import DownloadNow from './DownloadNow';
 import Browse from './Browse/Browse';
 import Chat from './Chat/Chat';
 import LoginForm from './LoginForm';
@@ -524,6 +525,7 @@ class App extends Component {
               </>
             )}
             </nav>
+            {!isAgent&&<DownloadNow connected={applicationState.server?.isConnected} metrics={transferMetrics.downloads}/>}
           </header>
           <Sidebar.Pusher className="app-content">
             <div className="app-content-body">

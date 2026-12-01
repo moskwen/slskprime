@@ -429,5 +429,9 @@
   "Show messages from this user again?": "Voltar a mostrar mensagens deste usuário?",
   "Remove this user from your browser user list? Downloads and files are kept.": "Remover este usuário da lista deste navegador? Downloads e arquivos serão preservados.",
   "Some user information is unavailable. You can still use the user actions.": "Algumas informações do usuário não estão disponíveis. Você ainda pode usar as ações do usuário.",
-  "Retry": "Tentar novamente"
+  "Retry": "Tentar novamente",
+  "Current downloads": "Downloads atuais",
+  "Active download progress": "Progresso dos downloads ativos",
+  "Download status could not be refreshed": "Não foi possível atualizar os downloads",
+  "No active downloads": "Nenhum download em andamento"
 }
