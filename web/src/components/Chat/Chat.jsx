@@ -1,3 +1,4 @@
+import {isIgnoredUser} from '../../lib/userModeration';
 import { t } from '../../lib/i18n';
 import './Chat.css';
 import { activeChatKey } from '../../config';
@@ -57,7 +58,10 @@ class Chat extends Component {
     this.state = initialState;
   }
 
+  refreshPreferences = () => this.forceUpdate();
+
   componentDidMount() {
+    window.addEventListener('studio-preferences',this.refreshPreferences);
     this.setState(
       {
         active: sessionStorage.getItem(activeChatKey) || '',
@@ -73,6 +77,7 @@ class Chat extends Component {
   }
 
   componentWillUnmount() {
+    window.removeEventListener('studio-preferences',this.refreshPreferences);
     clearInterval(this.state.interval);
     this.setState({ interval: undefined });
   }
@@ -293,7 +298,7 @@ class Chat extends Component {
                         <List>
                           <ChatMessageHistory
                             formatTimestamp={this.formatTimestamp}
-                            messages={messages}
+                            messages={messages.filter(message=>message.direction==='Out'||!isIgnoredUser(active))}
                             selfUsername={user.username}
                           />
                         </List>

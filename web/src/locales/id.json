@@ -416,5 +416,16 @@
   "The requested folder was not returned by this user.": "The requested folder was not returned by this user.",
   "Not checked": "Not checked",
   "Open folder": "Open folder",
-  "The full folder listing is unavailable. These are the files found in your search.": "The full folder listing is unavailable. These are the files found in your search."
+  "The full folder listing is unavailable. These are the files found in your search.": "The full folder listing is unavailable. These are the files found in your search.",
+  "Remove this user from your browser user list? Downloads and files are kept.": "Remove this user from your browser user list? Downloads and files are kept.",
+  "Remove explicit block": "Remove explicit block",
+  "Ignore messages": "Ignore messages",
+  "Block this user on the server? New share access, uploads and messages will be blocked. Existing transfers must be cancelled separately.": "Block this user on the server? New share access, uploads and messages will be blocked. Existing transfers must be cancelled separately.",
+  "Remove this user from the explicit blacklist? Other blocking rules may still apply.": "Remove this user from the explicit blacklist? Other blocking rules may still apply.",
+  "Unignore messages": "Unignore messages",
+  "Remove from user list": "Remove from user list",
+  "Block user": "Block user",
+  "Hide messages from this user in this browser? Message history is kept.": "Hide messages from this user in this browser? Message history is kept.",
+  "Show messages from this user again?": "Show messages from this user again?",
+  "Confirm": "Confirm"
 }

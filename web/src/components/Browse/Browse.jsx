@@ -526,7 +526,7 @@ export class Browse extends Component {
 
     return (
       <div className="search-container classic-browse">
-        <ClassicContextMenu position={this.state.treeMenu} title={this.state.treeMenu?.node.name} onClose={()=>this.setState({treeMenu:null})} items={this.state.treeMenu?[
+        <ClassicContextMenu username={this.state.username} position={this.state.treeMenu} title={this.state.treeMenu?.node.name} onClose={()=>this.setState({treeMenu:null})} items={this.state.treeMenu?[
           {label:t('Open folder'),action:()=>this.handleDirectoryNavigate(treeMenuNode.name)},
           {label:t('Download folder'),disabled:treeMenuNode.locked,action:()=>{const node=treeMenuNode;this.setState({folderPreview:{directory:node.name,files:folderFiles(node,this.state.separator)}});}},
           {label:t('Send Private Message'),action:()=>this.setState({messageUser:this.state.username})},

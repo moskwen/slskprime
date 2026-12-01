@@ -92,7 +92,7 @@ export default function Transfers({direction,server={}}){
  const counts={all:rows.length,active:transferRows(data,'active').length,queued:queue.length,done:transferRows(data,'done').length,error:transferRows(data,'error').length};
  return <section className="classic-transfers" ref={scrollRef}>
   {messageUser&&<PrivateMessageComposer key={messageUser} username={messageUser} onClose={()=>setMessageUser(null)}/>}
-  <ClassicContextMenu title={menu?.row?.username} position={menu} onClose={()=>setMenu(null)} items={menu?[
+  <ClassicContextMenu username={menu?.row?.username} title={menu?.row?.username} position={menu} onClose={()=>setMenu(null)} items={menu?[
    {label:t('Retry selected'),disabled:direction!=='download'||!!working||!server.isConnected||!retryRows.length,action:()=>perform('retry',retryRows)},
    {label:t('Cancel selected'),disabled:!!working||!cancelRows.length,action:()=>perform('cancel',cancelRows)},
    {label:t('Clear selected'),disabled:!!working||!chosen.length,action:()=>setConfirmation({title:'Clear selected downloads?',records:records(chosen)})},

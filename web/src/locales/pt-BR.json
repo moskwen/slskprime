@@ -416,5 +416,16 @@
   "The requested folder was not returned by this user.": "O usuário não retornou a pasta solicitada.",
   "Not checked": "Não verificado",
   "Open folder": "Abrir pasta",
-  "The full folder listing is unavailable. These are the files found in your search.": "A lista completa da pasta não está disponível. Estes são os arquivos encontrados na sua busca."
+  "The full folder listing is unavailable. These are the files found in your search.": "A lista completa da pasta não está disponível. Estes são os arquivos encontrados na sua busca.",
+  "Block user": "Bloquear usuário",
+  "Remove explicit block": "Remover bloqueio explícito",
+  "Ignore messages": "Ignorar mensagens",
+  "Unignore messages": "Voltar a receber mensagens",
+  "Remove from user list": "Remover da lista de usuários",
+  "Confirm": "Confirmar",
+  "Block this user on the server? New share access, uploads and messages will be blocked. Existing transfers must be cancelled separately.": "Bloquear este usuário no servidor? Novos acessos aos compartilhamentos, uploads e mensagens serão bloqueados. Transferências existentes devem ser canceladas separadamente.",
+  "Remove this user from the explicit blacklist? Other blocking rules may still apply.": "Remover este usuário da lista de bloqueio explícito? Outras regras de bloqueio ainda podem ser aplicadas.",
+  "Hide messages from this user in this browser? Message history is kept.": "Ocultar mensagens deste usuário neste navegador? O histórico será preservado.",
+  "Show messages from this user again?": "Voltar a mostrar mensagens deste usuário?",
+  "Remove this user from your browser user list? Downloads and files are kept.": "Remover este usuário da lista deste navegador? Downloads e arquivos serão preservados."
 }

@@ -40,3 +40,7 @@
   white-space: pre-wrap;
   margin-top: 15px;
 }
+.users-user.ui.segment .ui.items > .item > .content > .header,
+.users-user.ui.segment .ui.items > .item > .content > .meta,
+.users-user.ui.segment .ui.items > .item > .content > .description {color:var(--dc-d9dfe8,#d9dfe8)!important;}
+.users-user .users-picture-placeholder {color:var(--dc-d9dfe8,#d9dfe8);opacity:.55;}

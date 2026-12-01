@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 — User controls and readable profiles
+
+- Fix dark-theme profile text and show the real free-upload-slot status.
+- Add server blacklist, reversible browser message ignoring, and user-list removal to context menus across transfers, search, browse, rooms and contacts.
+- Preserve files, existing transfers and unrelated server settings; validate and check concurrent configuration edits before saving blacklist changes.
+- Include ignored users in preference backups.
+
 ## 0.8.1 — 2026-12-01
 
 - Fix folder-download previews when a peer returns an empty directory listing, or the directory request fails, despite providing search results.

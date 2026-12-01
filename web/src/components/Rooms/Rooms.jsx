@@ -1,3 +1,4 @@
+import {isIgnoredUser} from '../../lib/userModeration';
 import { t } from '../../lib/i18n';
 import { activeRoomKey } from '../../config';
 import * as rooms from '../../lib/rooms';
@@ -77,7 +78,10 @@ class Rooms extends Component {
     this.state = initialState;
   }
 
+  refreshPreferences = () => this.forceUpdate();
+
   componentDidMount() {
+    window.addEventListener('studio-preferences',this.refreshPreferences);
     this.setState(
       {
         active: sessionStorage.getItem(activeRoomKey) || '',
@@ -95,6 +99,7 @@ class Rooms extends Component {
   }
 
   componentWillUnmount() {
+    window.removeEventListener('studio-preferences',this.refreshPreferences);
     const { messages: messagesInterval, rooms: roomsInterval } =
       this.state.intervals;
 
@@ -352,7 +357,7 @@ class Rooms extends Component {
                           <List>
                             <RoomMessageHistory
                               formatTimestamp={this.formatTimestamp}
-                              messages={room.messages}
+                              messages={room.messages.filter(message=>message.self||!isIgnoredUser(message.username))}
                               onHandleContextMenu={this.handleContextMenu}
                             />
                           </List>

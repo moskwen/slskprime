@@ -45,7 +45,7 @@ const RoomUserList = ({ users }) => {
   }, [users]);
 
   return (
-    <><ClassicContextMenu position={menu} title={menu?.username} onClose={()=>setMenu(null)} items={menu?[
+    <><ClassicContextMenu username={menu?.username} position={menu} title={menu?.username} onClose={()=>setMenu(null)} items={menu?[
       {label:t('Browse files'),action:()=>history.push({pathname:`${urlBase}/browse`,state:{user:menu.username}})},
       {label:t('Send Private Message'),action:()=>setMessageUser(menu.username)},
       {label:t('Add user'),disabled:isFavorite(menu.username),action:()=>{if(!isFavorite(menu.username))toggleFavorite(menu.username);}},

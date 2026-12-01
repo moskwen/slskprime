@@ -1,3 +1,5 @@
+import React,{useState} from 'react';
+import ClassicContextMenu from '../Shared/ClassicContextMenu';
 import { t } from '../../lib/i18n';
 /*
  * Copyright (c) 2026 slskprime contributors.
@@ -52,14 +54,15 @@ const User = ({
   address,
   description,
   hasPicture,
+  hasFreeUploadSlot,
   picture,
   port,
   presence,
   queueLength,
   uploadSlots,
   username,
-}) => (
-  <Item>
+}) => {const [menu,setMenu]=useState(null);return (
+  <><ClassicContextMenu username={username} position={menu} title={username} onClose={()=>setMenu(null)} items={[]}/><Item onContextMenu={event=>{event.preventDefault();setMenu({x:event.clientX,y:event.clientY});}}>
     {hasPicture ? (
       <Item.Image
         size="small"
@@ -74,12 +77,13 @@ const User = ({
         <Presence presence={presence} />
         {username}
       </Item.Header>
-      <Item.Meta>{t("Free Upload Slot:") + " "}<FreeUploadSlot hasFreeUploadSlot />{t(", Total Upload Slots:") + " "}{uploadSlots}{t(", Queue Length:") + " "}{queueLength}{t(", IP Address:") + " "}{address}{t(", Port:") + " "}{port}
+      <Item.Meta>{t("Free Upload Slot:") + " "}<FreeUploadSlot hasFreeUploadSlot={hasFreeUploadSlot} />{t(", Total Upload Slots:") + " "}{uploadSlots}{t(", Queue Length:") + " "}{queueLength}{t(", IP Address:") + " "}{address}{t(", Port:") + " "}{port}
       </Item.Meta>
       <Item.Description>{description || t("No description.")}</Item.Description>
       <Button as={Link} to={{pathname: `${urlBase}/browse`, state:{user:username}}} color="green" icon="folder open outline" content={t("Browse files")} style={{marginTop:16}} />
+      <Button icon="ellipsis horizontal" content={t("Actions")} onClick={event=>{const box=event.currentTarget.getBoundingClientRect();setMenu({x:box.left,y:box.bottom});}} style={{marginTop:16}}/>
     </Item.Content>
-  </Item>
-);
+  </Item></>
+);};
 
 export default User;

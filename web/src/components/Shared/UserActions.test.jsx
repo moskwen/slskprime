@@ -1,0 +1,20 @@
+import React from 'react';
+import ReactDOM from 'react-dom';
+import {act,Simulate} from 'react-dom/test-utils';
+import Menu from './ClassicContextMenu';
+import * as options from '../../lib/options';
+import {isIgnoredUser} from '../../lib/userModeration';
+jest.mock('../../lib/options');
+test('a right-click action remains actionable after the menu closes, and ignore can be undone',async()=>{
+ localStorage.clear();options.getCurrent.mockResolvedValue({groups:{blacklisted:{members:[]}}});
+ const root=document.createElement('div');document.body.appendChild(root);
+ const render=position=>ReactDOM.render(<Menu username={position?'TestPeer':undefined} position={position} title="TestPeer" items={[]} onClose={()=>render(null)}/>,root);
+ await act(async()=>{render({x:10,y:10});});
+ act(()=>Simulate.click(root.querySelector('[aria-label="Ignore messages"]')));
+ expect(document.querySelector('[role="dialog"]')).toBeTruthy();
+ await act(async()=>{Simulate.click([...document.querySelectorAll('[role="dialog"] button')].find(b=>b.textContent==='Confirm'));});
+ expect(isIgnoredUser('testpeer')).toBe(true);expect(options.updateYaml).not.toHaveBeenCalled();
+ await act(async()=>render({x:10,y:10}));
+ expect(root.querySelector('[aria-label="Unignore messages"]')).toBeTruthy();
+ act(()=>ReactDOM.unmountComponentAtNode(root));root.remove();
+});

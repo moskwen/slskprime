@@ -2,7 +2,7 @@
 import { getInstallationContacts } from './installationContacts';
 import { readAppearance } from './appearance';
 import { getLanguage, languages, t } from './i18n';
-const keys = { contacts: 'slskd-studio-favorites-v1', wishes: 'slskd-studio-wishes-v1',
+const keys = { ignoredUsers:'slskprime-ignored-messages-v1', contacts: 'slskd-studio-favorites-v1', wishes: 'slskd-studio-wishes-v1',
   notes: 'soulspool-user-notes-v1', hiddenSources: 'slskd-studio-blocked-v1',
   appearance: 'slskprime-appearance-v1', filters: 'soulspool-search-defaults-v1', language: 'slskprime-language-v1' };
 const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
@@ -14,7 +14,7 @@ const names = (value) => {
 const mergeNames = (first, second) => [...new Map([...first, ...second].map(name => [name.toLowerCase(), name])).values()];
 export function createPreferencesBackup() {
   return { format: 'slskprime-preferences', version: 1, exportedAt: new Date().toISOString(),
-    contacts: read(keys.contacts, getInstallationContacts()),
+    ignoredUsers:read(keys.ignoredUsers,[]), contacts: read(keys.contacts, getInstallationContacts()),
     wishes: read(keys.wishes, []).map(w => ({ query: w.query })),
     notes: read(keys.notes, {}), hiddenSources: read(keys.hiddenSources, []),
     appearance: readAppearance(), filters: read(keys.filters, {}), language:getLanguage() };
@@ -38,7 +38,7 @@ export function parsePreferencesBackup(text) {
   }
   if (f.resultFilters !== undefined) { if (typeof f.resultFilters !== 'string' || f.resultFilters.length > 4000) return invalid(); filters.resultFilters = f.resultFilters; }
   if (f.resultSort !== undefined) { if (!['recommended','uploadSpeed','queueLength'].includes(f.resultSort)) return invalid(); filters.resultSort = f.resultSort; }
-  return { contacts, hiddenSources, wishes: value.wishes.map(w => ({ query: w.query.trim(), intervalMinutes: 0 })),
+  return { ignoredUsers:names(value.ignoredUsers||[]), contacts, hiddenSources, wishes: value.wishes.map(w => ({ query: w.query.trim(), intervalMinutes: 0 })),
     notes: { ...notes }, appearance: { theme:a.theme, font:a.font, size:a.size }, filters, language:value.language };
 }
 export function restorePreferences(text) {
@@ -46,6 +46,7 @@ export function restorePreferences(text) {
   const oldWishes = read(keys.wishes, []);
   const queries = new Set(oldWishes.map(w => w.query.toLowerCase()));
   const updated = {
+    ignoredUsers:mergeNames(read(keys.ignoredUsers,[]),value.ignoredUsers),
     contacts: mergeNames(read(keys.contacts, getInstallationContacts()), value.contacts),
     hiddenSources: mergeNames(read(keys.hiddenSources, []), value.hiddenSources),
     wishes: [...oldWishes, ...value.wishes.filter(w => { const k=w.query.toLowerCase(); if(queries.has(k))return false; queries.add(k); return true; })],

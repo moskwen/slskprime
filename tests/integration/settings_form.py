@@ -54,6 +54,18 @@ try:
     assert effective['shares']['directories'] == ['/app/share']
     assert request('/options/yaml') == updated
     assert not request('/application')['server']['isConnected']
+    blocked = updated.replace('shares:\n', '  groups:\n    blacklisted:\n      members:\n        - slskprime-test-user\nshares:\n')
+    blacklist_validation = request('/options/yaml/validate', 'POST', blocked)
+    assert not blacklist_validation, blacklist_validation
+    request('/options/yaml', 'PUT', blocked)
+    for attempt in range(12):
+        if 'slskprime-test-user' in request('/options')['transfers']['groups']['blacklisted']['members']:
+            break
+        time.sleep(1)
+    assert 'slskprime-test-user' in request('/options')['transfers']['groups']['blacklisted']['members']
+    request('/options/yaml', 'PUT', updated)
+    assert request('/options/yaml') == updated
+    print('PASS: blacklist add/remove and reload;')
     print('PASS: validate/save/reload settings; credentials, download paths and no-connect flags preserved.')
 finally:
     subprocess.run(['docker', 'rm', '-f', name], check=True, capture_output=True)

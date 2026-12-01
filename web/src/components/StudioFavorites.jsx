@@ -19,14 +19,11 @@ import { Link,useHistory } from 'react-router-dom';
 import { urlBase } from '../config';
 import * as users from '../lib/users';
 import { Button, Input, Modal, TextArea } from 'semantic-ui-react';
-import { getInstallationContacts } from '../lib/installationContacts';
 import ClassicContextMenu from './Shared/ClassicContextMenu';
 import PrivateMessageComposer from './Shared/PrivateMessageComposer';
 import {useViewState,useViewScroll} from '../lib/viewState';
-const key = 'slskd-studio-favorites-v1';
-export function getFavorites() { try { const list=JSON.parse(localStorage.getItem(key)); return Array.isArray(list)?list:getInstallationContacts(); } catch { return getInstallationContacts(); } }
-export function isFavorite(name) { return getFavorites().some(n=>n.toLowerCase()===name.toLowerCase()); }
-export function toggleFavorite(name) { const list=getFavorites();const found=isFavorite(name);localStorage.setItem(key,JSON.stringify(found?list.filter(n=>n.toLowerCase()!==name.toLowerCase()):[...list,name]));return !found; }
+export {getFavorites,isFavorite,toggleFavorite} from '../lib/favorites';
+import {getFavorites,isFavorite,toggleFavorite} from '../lib/favorites';
 const presenceCache=new Map();
 const recentPresence=()=>Object.fromEntries([...presenceCache].filter(([,entry])=>Date.now()-entry.at<60000).map(([name,entry])=>[name,entry.presence]));
 const labels={Online:t("Online"),Away:t("Away"),Offline:t("Offline"),Unknown:t("No response")};
@@ -40,6 +37,7 @@ export default function StudioFavorites() {
  const [list,setList]=useState(getFavorites); const [query,setQuery]=useViewState('contacts:filter','');
  const [status,setStatus]=useState(recentPresence); const [refreshing,setRefreshing]=useState(false);
  const [onlyOnline,setOnlyOnline]=useViewState('contacts:online',false);const [checked,setChecked]=useState(0);
+ useEffect(()=>{const update=()=>setList(getFavorites());window.addEventListener('studio-preferences',update);return()=>window.removeEventListener('studio-preferences',update);},[]);
  const cancelled=useRef(false);const refreshingRef=useRef(false);
  const refresh=async(force=true)=>{
   if(refreshingRef.current)return;refreshingRef.current=true;setRefreshing(true);setChecked(0);
@@ -62,7 +60,7 @@ export default function StudioFavorites() {
  const pages=Math.max(1,Math.ceil(matches.length/50)),currentPage=Math.min(page,pages),visible=matches.slice((currentPage-1)*50,currentPage*50);
  return <div className="studio-users view" ref={scrollRef}>
   {messageUser&&<PrivateMessageComposer key={messageUser} username={messageUser} onClose={()=>setMessageUser(null)}/>}
-  <ClassicContextMenu position={menu} onClose={()=>setMenu(null)} items={menu?[
+  <ClassicContextMenu username={menu?.name} position={menu} onClose={()=>setMenu(null)} items={menu?[
    {label:t('Browse files'),action:()=>history.push({pathname:`${urlBase}/browse`,state:{user:menu.name}})},
    {label:t('Send Private Message'),action:()=>setMessageUser(menu.name)},
    {label:t('User information'),action:()=>history.push({pathname:`${urlBase}/user-info`,state:{user:menu.name}})},
