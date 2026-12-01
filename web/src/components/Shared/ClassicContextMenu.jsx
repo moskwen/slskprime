@@ -9,7 +9,7 @@ export default function ClassicContextMenu({position,onClose,items,title,usernam
  const moderation=useUserActions(username,!!position);items=[...items,...moderation.items.filter(item=>!(item.label===t('Remove from user list')&&items.some(existing=>existing.label===t('Remove from this browser list'))))];
  const ref=useRef(),close=useRef(onClose);close.current=onClose;
  const [point,setPoint]=useState({x:0,y:0});
- useLayoutEffect(()=>{if(!position||!ref.current)return;const box=ref.current.getBoundingClientRect();setPoint({x:Math.max(4,Math.min(position.x,window.innerWidth-box.width-4)),y:Math.max(4,Math.min(position.y,window.innerHeight-box.height-4))});},[position,items.length]);
+ useLayoutEffect(()=>{if(!position||!ref.current)return;const box=ref.current.getBoundingClientRect(),footer=document.querySelector('.ui.footer.menu'),bottom=Math.min(window.innerHeight,footer?.getBoundingClientRect().top??window.innerHeight);setPoint({x:Math.max(4,Math.min(position.x,window.innerWidth-box.width-4)),y:Math.max(4,Math.min(position.y,bottom-box.height-4))});},[position,items.length]);
  useEffect(()=>{
   if(!position)return;const previous=document.activeElement;
   const dismiss=e=>{if(!ref.current?.contains(e.target))close.current();};
