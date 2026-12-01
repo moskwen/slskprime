@@ -44,3 +44,6 @@
 .users-user.ui.segment .ui.items > .item > .content > .meta,
 .users-user.ui.segment .ui.items > .item > .content > .description {color:var(--dc-d9dfe8,#d9dfe8)!important;}
 .users-user .users-picture-placeholder {color:var(--dc-d9dfe8,#d9dfe8);opacity:.55;}
+
+.users-container .users-input input:disabled {color:var(--dc-d9dfe8,#d9dfe8)!important;opacity:1!important;-webkit-text-fill-color:var(--dc-d9dfe8,#d9dfe8);}
+.users-container .ui.placeholder.segment .header {color:var(--dc-d9dfe8,#d9dfe8)!important;}

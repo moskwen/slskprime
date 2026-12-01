@@ -144,7 +144,7 @@ const Users = () => {
               raised
             >
               <Item.Group>
-                <User {...user} />
+                <User {...user} username={selectedUsername} />
               </Item.Group>
             </Segment>
           )}
