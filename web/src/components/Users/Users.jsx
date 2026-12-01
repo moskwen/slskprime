@@ -34,6 +34,9 @@ const Users = () => {
     localStorage.removeItem(activeUserInfoKey);
     setSelectedUsername(undefined);
     setUser(undefined);
+    requestedUser.current=undefined;
+    setUsernameInput('');
+    setStatus({error:undefined,fetching:false});
     setInputText('');
     setInputFocus();
   };
