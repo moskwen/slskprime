@@ -443,3 +443,7 @@ html body .dashboard .ui.statistics .statistic>.label { font-size:10px!important
 .download-now-progress>b {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dc-d9dfe8,#d9dfe8);font-size:11px;font-weight:600;white-space:nowrap;padding:0 8px;}
 .download-now-file {flex:1;}
 @media(max-width:850px){.download-now-progress{min-width:180px;max-width:none;}.download-now-file{order:3;}}
+.album-csv-toolbar .ui.selection.dropdown {min-height:34px!important;padding:10px 32px 10px 12px!important;background:var(--dc-1b242d,#1b242d)!important;color:var(--dc-d9dfe8,#d9dfe8)!important;border-color:var(--dc-28313d,#28313d)!important;}
+.album-csv-toolbar .ui.dropdown>.menu {background:var(--dc-1b242d,#1b242d)!important;border-color:var(--dc-28313d,#28313d)!important;}
+.album-csv-toolbar .ui.dropdown .menu>.item {color:var(--dc-d9dfe8,#d9dfe8)!important;font-size:12px;}
+.album-csv-file input::file-selector-button {padding:8px 10px;background:var(--dc-1b242d,#1b242d);color:var(--dc-d9dfe8,#d9dfe8);border:1px solid var(--dc-28313d,#28313d);border-radius:4px;cursor:pointer;}
