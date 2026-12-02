@@ -17,6 +17,7 @@ import { t } from '../../lib/i18n';
  */
 import './Search.css';
 import StudioSearchTools from '../StudioSearchTools';
+import AlbumCsvPanel from '../AlbumCsvPanel';
 import { createSearchHubConnection } from '../../lib/hubFactory';
 import * as library from '../../lib/searches';
 import ErrorSegment from '../Shared/ErrorSegment';
@@ -278,6 +279,7 @@ const Searches = ({ server } = {}) => {
           size="big"
         />
       </Segment>
+      <AlbumCsvPanel/>
       <details className="classic-saved-tools"><summary>{t("Saved searches")}</summary><StudioSearchTools searches={searches}/></details>
       {Object.keys(searches).length === 0 ? (
         <PlaceholderSegment

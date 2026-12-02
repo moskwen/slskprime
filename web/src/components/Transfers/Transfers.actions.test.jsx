@@ -18,7 +18,7 @@ test('Clear completed uses one bulk request and immediately refreshes the visibl
 test('a failed clear shows the server error instead of silently doing nothing',async()=>{
  await render();api.clearCompleted.mockRejectedValue(new Error('Backend refused the operation'));
  await act(async()=>{Simulate.click([...root.querySelectorAll('button')].find(b=>b.textContent==='Clear completed'));});
- expect(root.querySelector('[role="alert"]').textContent).toContain('Backend refused the operation');expect(root.textContent).toContain('done.flac');
+ expect(root.querySelector('.ui.negative.message[role="alert"]').textContent).toContain('Backend refused the operation');expect(root.textContent).toContain('done.flac');
 });
 
 test('group cancellation targets the complete album across pages and leaves another peer alone',async()=>{

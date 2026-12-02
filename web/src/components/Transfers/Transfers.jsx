@@ -11,6 +11,7 @@ import {urlBase} from '../../config';
 import LoaderSegment from '../Shared/LoaderSegment';
 
 import ClassicContextMenu from '../Shared/ClassicContextMenu';
+import AlbumCsvPanel from '../AlbumCsvPanel';
 import {downloadSnapshotEvent} from '../DownloadNow';
 import PrivateMessageComposer from '../Shared/PrivateMessageComposer';
 import {isFavorite,toggleFavorite} from '../StudioFavorites';
@@ -103,6 +104,7 @@ export default function Transfers({direction,server={}}){
    {label:t('Add user'),disabled:isFavorite(menu.row.username),action:()=>{if(!isFavorite(menu.row.username))toggleFavorite(menu.row.username);}},
    {label:t('User information'),action:()=>history.push({pathname:`${urlBase}/user-info`,state:{user:menu.row.username}})}]:[]}/>
 
+  {direction==='download'&&<AlbumCsvPanel/>}
   <div className="classic-transfer-toolbar">
    <Button size="small" icon="redo" content={t('Retry selected')} disabled={direction!=='download'||!!working||!retryRows.length||!server.isConnected} onClick={()=>perform('retry',retryRows)}/>
    <Button size="small" icon="stop" content={t('Cancel selected')} disabled={!!working||!cancelRows.length} onClick={()=>perform('cancel',cancelRows)}/>

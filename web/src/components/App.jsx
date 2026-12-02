@@ -21,6 +21,7 @@ import './Appearance.css';
 import Appearance from './Appearance';
 import LanguageSelector from './LanguageSelector';
 import WishlistWorker from './WishlistWorker';
+import AlbumCsvWorker from './AlbumCsvWorker';
 import PreferencesBackup from './PreferencesBackup';
 import Brand from './Brand';
 import StudioFavorites from './StudioFavorites';
@@ -535,6 +536,7 @@ class App extends Component {
                 // eslint-disable-next-line react/jsx-no-constructed-context-values
                 value={{ options: applicationOptions, state: applicationState }}
               >
+                {!isAgent&&<AlbumCsvWorker connected={applicationState.server?.isConnected && applicationState.server?.isLoggedIn}/>}
                 {!isAgent && <WishlistWorker connected={applicationState.server?.isConnected && applicationState.server?.isLoggedIn} />}
                 {isAgent ? (
                   <Switch>

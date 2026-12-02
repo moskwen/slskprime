@@ -43,6 +43,12 @@ Contacts, notes, searches and preferences are browser-local. Use **Backup** to e
 
 Saved searches can repeat every 30 minutes, one hour or three hours while the app is open, logged in and connected. Browser sleep or background throttling may delay searches; they do not run after the app closes. A browser-local lease coordinates tabs, and failed attempts wait for the configured interval. An in-app alert links to results. Downloads and source replacement stay manual. No personal contacts are included in the repository or releases.
 
+## Album CSV automation
+
+Open **Search** or **Downloads → Import albums from CSV**. Use a CSV with **artist,album** headers (Portuguese aliases, quoted values, semicolon and tab separators are supported). Preview the rows, add them to the import queue, choose audio quality and 1–3 concurrent album jobs, then explicitly start automatic downloads.
+
+The browser must remain open. Jobs persist locally across reloads; already submitted downloads continue on the server. Artist and album must both match the folder path, and the complete directory must be returned before files are queued. No match triggers another search after 30 minutes, up to three attempts. Uncertain matches or submissions require review. The queue history and durable batch identifiers prevent repeat submissions; existing files listed in Downloads are checked too. This is not a full on-disk music-library scanner. Pause stops new submissions and does not cancel existing transfers. Your configured download destinations are preserved.
+
 ## Choose your installation
 
 | Your setup | Start here |
@@ -56,7 +62,7 @@ Saved searches can repeat every 30 minutes, one hour or three hours while the ap
 Download the prebuilt UI and checksum from [Releases](https://github.com/moskwen/slskprime/releases). If your backend already serves a custom UI directory, clone this repository and run:
 
 ```sh
-sh scripts/install-ui.sh /absolute/path/to/existing/ui-directory v0.10.0
+sh scripts/install-ui.sh /absolute/path/to/existing/ui-directory v0.11.0
 ```
 
 The installer verifies the checksum, backs up the UI directory and installs without deleting existing files. It preserves local installation contacts. It does not touch the container, credentials, downloads or shares. No restart is needed when the content path is unchanged.
@@ -77,7 +83,7 @@ Compose builds a one-shot frontend exporter, then starts the official, unmodifie
 ```sh
 git clone https://github.com/moskwen/slskprime.git
 cd slskprime
-git checkout v0.10.0
+git checkout v0.11.0
 cp .env.example .env
 mkdir -p appdata downloads/complete downloads/incomplete
 ```

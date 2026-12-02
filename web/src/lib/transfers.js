@@ -54,8 +54,9 @@ export const enqueueBatch = ({
     options,
     searchId,
     username,
-  });
+  },{timeout:20000});
 };
+export const getBatch = async ({id}) => (await api.get('/transfers/downloads/batches/'+encodeURIComponent(id),{timeout:20000})).data;
 
 export const cancel = ({ direction, username, id, remove = false }) => {
   return api.delete(

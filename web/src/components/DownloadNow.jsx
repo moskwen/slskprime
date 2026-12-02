@@ -11,7 +11,7 @@ export const downloadSnapshotEvent='slskprime-download-snapshot';
 export function activeDownloadSummary(groups){
  const rows=transferRows(groups||[]),active=rows.filter(r=>r.file.state==='InProgress'),queued=rows.filter(r=>/Queued|Requested/.test(r.file.state||''));
  const total=active.reduce((sum,r)=>sum+(r.file.size||0),0),received=active.reduce((sum,r)=>sum+Math.min(r.file.size||0,r.file.bytesTransferred??(r.file.size||0)*(r.file.percentComplete||0)/100),0);
- return {active,queued,percent:total?Math.min(100,Math.round(received/total*100)):0,speed:active.reduce((sum,r)=>sum+(r.file.averageSpeed||0),0)};
+ return {active,queued,total,received,percent:total?Math.min(100,Math.round(received/total*100)):0,speed:active.reduce((sum,r)=>sum+(r.file.averageSpeed||0),0)};
 }
 export default function DownloadNow({metrics={},connected}){
  const {pathname}=useLocation();const [groups,setGroups]=useState([]),[stale,setStale]=useState(false),[ready,setReady]=useState(false);
@@ -27,7 +27,7 @@ export default function DownloadNow({metrics={},connected}){
  return <section className="download-now" aria-label={t('Current downloads')}>
   <Link className="download-now-label" to={`${urlBase}/downloads`}><Icon name="download"/>{t('Downloads')}<strong>{formatBytes(connected?speed:0)}/s</strong></Link>
   <div className="download-now-file" title={current?`${current.username} · ${current.file.filename}`:label}><span>{label}</span>{current&&!stale&&<small>{current.username}{summary.active.length>1?` +${summary.active.length-1}`:''}</small>}</div>
-  <div className="download-now-progress" role="progressbar" aria-label={t('Active download progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={summary.percent}><span style={{width:`${summary.percent}%`}}/></div>
+  <div className="download-now-progress" role="progressbar" aria-label={t('Active download progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={summary.percent}><span style={{width:`${summary.percent}%`}}/><b>{summary.active.length&&!stale?formatBytes(summary.received)+' / '+formatBytes(summary.total):label}</b></div>
   <span className="download-now-percent">{summary.active.length&&!stale?`${summary.percent}%`:'—'}</span><span className="download-now-count">{t('{0} active · {1} queued',[count,queue])}</span>
  </section>;
 }

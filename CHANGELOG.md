@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.0 — Album CSV automation
+
+- Import up to 500 artist/album rows, preview and deduplicate them, then explicitly start or pause automatic album searching and downloading. Available in Search and Downloads.
+- Require artist/album folder matching and a verified full directory listing. Choose lossless or any audio, limit concurrent album jobs, and retain a durable browser queue and batch identifiers to avoid repeat submissions.
+- Reconcile uncertain submissions instead of blindly retrying. Respect hidden sources and server blocks. Searches without matches retry every 30 minutes up to three attempts; uncertain results remain for review.
+- Automation requires this browser to stay open; submitted downloads continue on the server. Existing server storage and settings are not modified.
+- Make the persistent progress bar wider and show received/total bytes inside its fill.
+
+
 ## 0.10.0 — Persistent download activity
 
 - Show current file, source user, combined speed, weighted progress, active count and queue count in a permanent bar below the primary tabs.

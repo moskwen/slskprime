@@ -1,0 +1,22 @@
+/* Copyright (c) 2026 slskprime contributors. AGPL-3.0-only with Additional Terms; see LICENSE. */
+import {getDirectoryName,getFileName} from './util';
+export const albumQueueKey='slskprime-album-csv-v1',albumQueueEvent='slskprime-album-csv-change';
+export const normalizeAlbumText=value=>String(value||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+export const albumIdentity=row=>normalizeAlbumText(row.artist)+'\n'+normalizeAlbumText(row.album);
+export function parseAlbumCsv(text){
+ if(text.length>1024*1024)throw new Error('CSV is too large (maximum 1 MB).');
+ text=text.replace(/^\uFEFF/,'');const first=text.split(/\r?\n/)[0],delimiter=first.includes(';')?';':first.includes('\t')?'\t':',';
+ const records=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else if(quoted||!cell)quoted=!quoted;else throw new Error('Invalid CSV quoting.');}else if(!quoted&&(c===delimiter||c==='\n'||c==='\r')){row.push(cell.trim());cell='';if(c!==delimiter){if(row.some(Boolean))records.push(row);row=[];if(c==='\r'&&text[i+1]==='\n')i++;}}else cell+=c;}
+ if(quoted)throw new Error('Unclosed CSV quote.');row.push(cell.trim());if(row.some(Boolean))records.push(row);
+ const headers=(records.shift()||[]).map(normalizeAlbumText),artist=headers.findIndex(h=>['artist','artista','album artist','albumartist'].includes(h)),album=headers.findIndex(h=>['album','album title','titulo do album'].includes(h));
+ if(artist<0||album<0)throw new Error('CSV must have artist and album columns.');if(records.length>500)throw new Error('Maximum 500 albums per import.');
+ const unique=new Map();for(let i=0;i<records.length;i++){const item={artist:records[i][artist]?.trim(),album:records[i][album]?.trim()};if(!item.artist||!item.album||item.artist.length>200||item.album.length>200)throw new Error(`Invalid artist or album on row ${i+2}.`);unique.set(albumIdentity(item),item);}if(!unique.size)throw new Error('CSV has no albums.');return [...unique.values()];
+}
+export function readAlbumQueue(){try{const value=JSON.parse(localStorage.getItem(albumQueueKey));if(value&&Array.isArray(value.rows))return value;}catch{}return {enabled:false,limit:1,quality:'lossless',rows:[]};}
+export function writeAlbumQueue(value){localStorage.setItem(albumQueueKey,JSON.stringify(value));window.dispatchEvent(new Event(albumQueueEvent));}
+export function updateAlbumRow(id,changes){const value=readAlbumQueue();writeAlbumQueue({...value,rows:value.rows.map(row=>row.id===id?{...row,...changes}:row)});}
+export function folderMatches(row,directory){const path=String(directory).split(/[\\/]/).slice(-3).join(' '),normalized=' '+normalizeAlbumText(path)+' ';return [row.artist,row.album].every(term=>normalized.includes(' '+normalizeAlbumText(term)+' '));}
+export const isAlbumAudio=(name,quality)=>(quality==='lossless'?/\.(flac|alac|wav|aiff|ape|wv)$/i:/\.(flac|alac|wav|aiff|ape|wv|mp3|m4a|ogg|opus|aac)$/i).test(name);
+export function albumCandidates(row,responses,quality,blocked=()=>false){const groups=new Map();for(const response of responses||[]){if(blocked(response.username))continue;for(const file of response.files||[]){if(file.isLocked||!isAlbumAudio(file.filename,quality))continue;const directory=getDirectoryName(file.filename);if(!folderMatches(row,directory))continue;const key=response.username+'\n'+directory;if(!groups.has(key))groups.set(key,{username:response.username,directory,free:response.hasFreeUploadSlot,queue:response.queueLength||0,speed:response.uploadSpeed||0});}}return [...groups.values()].sort((a,b)=>Number(!!b.free)-Number(!!a.free)||a.queue-b.queue||b.speed-a.speed);}
+export function albumDirectoryFiles(candidate,response,quality){const normalize=value=>String(value).replace(/\\/g,'/').replace(/\/$/,'');const root=(response||[]).find(d=>normalize(d.name)===normalize(candidate.directory));if(!root?.files?.length)throw new Error('Full album folder is unavailable.');const files=root.files.filter(f=>isAlbumAudio(f.filename,quality)).map(f=>({filename:candidate.directory+(candidate.directory.includes('\\')?'\\':'/')+getFileName(f.filename),size:f.size}));if(!files.length||files.length>500||files.some(f=>!Number.isSafeInteger(f.size)||f.size<=0))throw new Error('Album folder contains invalid files.');return [...new Map(files.map(f=>[f.filename,f])).values()];}

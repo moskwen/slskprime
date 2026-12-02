@@ -1,0 +1,21 @@
+import React from 'react';
+import ReactDOM from 'react-dom';
+import {act,Simulate} from 'react-dom/test-utils';
+import {MemoryRouter} from 'react-router-dom';
+import Panel from './AlbumCsvPanel';
+import {readAlbumQueue} from '../lib/albumCsv';
+test('file import previews before adding and does not enable automation until Start is clicked',async()=>{
+ localStorage.clear();const root=document.createElement('div');document.body.appendChild(root);
+ act(()=>ReactDOM.render(<MemoryRouter><Panel/></MemoryRouter>,root));
+ const input=root.querySelector('input[type="file"]');
+ Object.defineProperty(input,'files',{value:[{size:40,text:async()=> 'artist,album\nArtist,Album\nArtist,Album'}]});
+ await act(async()=>Simulate.change(input));
+ expect(readAlbumQueue().rows).toHaveLength(0);expect(root.textContent).toContain('1 albums ready to import');
+ act(()=>Simulate.click([...root.querySelectorAll('button')].find(b=>b.textContent==='Add to import queue')));
+ expect(readAlbumQueue().rows).toHaveLength(1);expect(readAlbumQueue().enabled).toBe(false);
+ act(()=>Simulate.click([...root.querySelectorAll('button')].find(b=>b.textContent==='Start automatic downloads')));
+ expect(readAlbumQueue().enabled).toBe(true);
+ act(()=>Simulate.click([...root.querySelectorAll('button')].find(b=>b.textContent==='Pause automation')));
+ expect(readAlbumQueue().enabled).toBe(false);
+ act(()=>ReactDOM.unmountComponentAtNode(root));root.remove();localStorage.clear();
+});
