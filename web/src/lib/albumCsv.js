@@ -10,7 +10,7 @@ export function parseAlbumCsv(text){
  for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else if(quoted||!cell)quoted=!quoted;else throw new Error('Invalid CSV quoting.');}else if(!quoted&&(c===delimiter||c==='\n'||c==='\r')){row.push(cell.trim());cell='';if(c!==delimiter){if(row.some(Boolean))records.push(row);row=[];if(c==='\r'&&text[i+1]==='\n')i++;}}else cell+=c;}
  if(quoted)throw new Error('Unclosed CSV quote.');row.push(cell.trim());if(row.some(Boolean))records.push(row);
  const headers=(records.shift()||[]).map(normalizeAlbumText),artist=headers.findIndex(h=>['artist','artista','album artist','albumartist'].includes(h)),album=headers.findIndex(h=>['album','album title','titulo do album'].includes(h));
- if(artist<0||album<0)throw new Error('CSV must have artist and album columns.');if(records.length>500)throw new Error('Maximum 500 albums per import.');
+ if(artist<0||album<0)throw new Error('CSV must have artist and album columns.');if(records.length>1000)throw new Error('Maximum 1000 albums per import.');
  const unique=new Map();for(let i=0;i<records.length;i++){const item={artist:records[i][artist]?.trim(),album:records[i][album]?.trim()};if(!item.artist||!item.album||item.artist.length>200||item.album.length>200)throw new Error(`Invalid artist or album on row ${i+2}.`);unique.set(albumIdentity(item),item);}if(!unique.size)throw new Error('CSV has no albums.');return [...unique.values()];
 }
 export function readAlbumQueue(){try{const value=JSON.parse(localStorage.getItem(albumQueueKey));if(value&&Array.isArray(value.rows))return value;}catch{}return {enabled:false,limit:1,quality:'lossless',rows:[]};}

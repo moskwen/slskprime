@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.1 — Larger album imports
+
+- Increase CSV import and retained queue capacity from 500 to 1,000 albums. Keep pagination, deduplication and download concurrency limits.
+
+
 ## 0.11.0 — Album CSV automation
 
 - Import up to 500 artist/album rows, preview and deduplicate them, then explicitly start or pause automatic album searching and downloading. Available in Search and Downloads.

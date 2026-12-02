@@ -62,7 +62,7 @@ The browser must remain open. Jobs persist locally across reloads; already submi
 Download the prebuilt UI and checksum from [Releases](https://github.com/moskwen/slskprime/releases). If your backend already serves a custom UI directory, clone this repository and run:
 
 ```sh
-sh scripts/install-ui.sh /absolute/path/to/existing/ui-directory v0.11.0
+sh scripts/install-ui.sh /absolute/path/to/existing/ui-directory v0.11.1
 ```
 
 The installer verifies the checksum, backs up the UI directory and installs without deleting existing files. It preserves local installation contacts. It does not touch the container, credentials, downloads or shares. No restart is needed when the content path is unchanged.
@@ -83,7 +83,7 @@ Compose builds a one-shot frontend exporter, then starts the official, unmodifie
 ```sh
 git clone https://github.com/moskwen/slskprime.git
 cd slskprime
-git checkout v0.11.0
+git checkout v0.11.1
 cp .env.example .env
 mkdir -p appdata downloads/complete downloads/incomplete
 ```
