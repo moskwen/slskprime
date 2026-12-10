@@ -7,6 +7,7 @@
 - Make search results folder-first, grouping each source and directory into one row with file count, formats, size, availability and an explicit folder-download preview. Preserve the file view, selection, sorting, right-click actions and filters.
 - Add per-transfer progress bars, estimated remaining time and peer error messages. Add on-demand queue-position refresh with bounded requests.
 - Reduce transfer toolbar clutter by collecting cleanup actions in one menu and moving the CSV tools below the list. Keep existing files, transfer records and server settings untouched.
+- Paginate search history at 50 rows with a persistent text filter, avoiding thousands of simultaneously mounted rows without deleting history.
 - Apply hidden-source preference changes immediately and improve result controls across appearance themes.
 
 

@@ -487,5 +487,8 @@
   "Background color": "Background color",
   "Panel color": "Panel color",
   "Changes appear immediately and are saved in this browser. Text contrast adjusts automatically.": "Changes appear immediately and are saved in this browser. Text contrast adjusts automatically.",
-  "Restore theme colors": "Restore theme colors"
+  "Restore theme colors": "Restore theme colors",
+  "Search history": "Search history",
+  "Filter search history": "Filter search history",
+  "{0} searches": "{0} searches"
 }

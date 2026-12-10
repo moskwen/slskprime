@@ -487,5 +487,8 @@
   "Background color": "Cor de fundo",
   "Panel color": "Cor dos painéis",
   "Changes appear immediately and are saved in this browser. Text contrast adjusts automatically.": "As alterações aparecem na hora e ficam salvas neste navegador. O contraste do texto se ajusta automaticamente.",
-  "Restore theme colors": "Restaurar cores do tema"
+  "Restore theme colors": "Restaurar cores do tema",
+  "Search history": "Histórico de buscas",
+  "Filter search history": "Filtrar histórico de buscas",
+  "{0} searches": "{0} buscas"
 }

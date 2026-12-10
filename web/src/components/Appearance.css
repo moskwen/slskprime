@@ -630,3 +630,5 @@ html[data-palette="paper"] {color-scheme:light;}
 .search-folders .folder-result-name small{max-width:100%;}
 .search-folders .folder-user-link{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
 :root[data-custom-colors] .ui.input>input,:root[data-custom-colors] .color-hex-input{color:var(--custom-panel-text)!important;background:var(--custom-panel)!important;}
+:root[data-custom-colors] .ui.modal>.header,:root[data-custom-colors] .ui.modal>.content,:root[data-custom-colors] .ui.modal>.actions{color:var(--custom-panel-text)!important;}
+:root[data-custom-colors] a:not(.ui.button),:root[data-custom-colors] .folder-user-link{color:var(--custom-link)!important;}
