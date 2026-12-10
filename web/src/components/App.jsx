@@ -19,6 +19,7 @@ import './App.css';
 import './Studio.css';
 import './Appearance.css';
 import Appearance from './Appearance';
+import ColorPicker from './ColorPicker';
 import LanguageSelector from './LanguageSelector';
 import WishlistWorker from './WishlistWorker';
 import AlbumCsvWorker from './AlbumCsvWorker';
@@ -399,6 +400,7 @@ class App extends Component {
               inverted
             >
               <Appearance />
+              <ColorPicker />
               <LanguageSelector />
               <PreferencesBackup />
               <ModeSpecificConnectButton

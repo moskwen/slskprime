@@ -1,3 +1,4 @@
+import {sanitizeColors} from './customColors';
 /* Copyright (c) 2026 slskprime contributors. AGPL-3.0-only with Additional Terms; see LICENSE. */
 import { getInstallationContacts } from './installationContacts';
 import { readAppearance } from './appearance';
@@ -30,6 +31,7 @@ export function parsePreferencesBackup(text) {
   const a = value.appearance;
   if(value.language !== undefined && !languages.some(l=>l.code===value.language))return invalid();
   if (!a || !['jade','midnight','plum','paper'].includes(a.theme) || !['inter','manrope','plex','system'].includes(a.font) || ![12,13,14].includes(a.size)) return invalid();
+  const colors=sanitizeColors(a.colors);if(a.colors!==undefined&&(!a.colors||Array.isArray(a.colors)||typeof a.colors!=='object'||Object.keys(a.colors).length!==Object.keys(colors).length))return invalid();
   const f = value.filters || {};
   if (typeof f !== 'object' || Array.isArray(f)) return invalid();
   const filters = {};
@@ -39,7 +41,7 @@ export function parsePreferencesBackup(text) {
   if (f.resultFilters !== undefined) { if (typeof f.resultFilters !== 'string' || f.resultFilters.length > 4000) return invalid(); filters.resultFilters = f.resultFilters; }
   if (f.resultSort !== undefined) { if (!['recommended','uploadSpeed','queueLength'].includes(f.resultSort)) return invalid(); filters.resultSort = f.resultSort; }
   return { ignoredUsers:names(value.ignoredUsers||[]), contacts, hiddenSources, wishes: value.wishes.map(w => ({ query: w.query.trim(), intervalMinutes: 0 })),
-    notes: { ...notes }, appearance: { theme:a.theme, font:a.font, size:a.size }, filters, language:value.language };
+    notes: { ...notes }, appearance: { theme:a.theme, font:a.font, size:a.size,...(Object.keys(colors).length?{colors}:{}) }, filters, language:value.language };
 }
 export function restorePreferences(text) {
   const value = parsePreferencesBackup(text);

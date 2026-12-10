@@ -19,8 +19,8 @@ import { Modal, Button, Menu, Icon } from 'semantic-ui-react';
 import { themes, fonts, readAppearance, saveAppearance } from '../lib/appearance';
 export default function Appearance() {
  const [open,setOpen]=useState(false), [value,setValue]=useState(readAppearance);
- const change=(key,next)=>{const updated={...value,[key]:next};setValue(updated);saveAppearance(updated);};
- return <><Menu.Item onClick={()=>setOpen(true)}><Icon name="paint brush"/>{t("Appearance")}</Menu.Item>
+ const change=(key,next)=>{const updated={...readAppearance(),[key]:next};if(key==='theme')delete updated.colors;setValue(updated);saveAppearance(updated);};
+ return <><Menu.Item onClick={()=>{setValue(readAppearance());setOpen(true);}}><Icon name="paint brush"/>{t("Appearance")}</Menu.Item>
  <Modal className="dc-appearance" size="small" open={open} onClose={()=>setOpen(false)} closeIcon>
  <Modal.Header>{t("Appearance")}</Modal.Header><Modal.Content>
  <h3>{t("Theme")}</h3><div className="dc-theme-grid">{Object.entries(themes).map(([id,label])=><button key={id} aria-pressed={value.theme===id} onClick={()=>change('theme',id)} className={'dc-theme dc-'+id}><span/><strong>{t(label)}</strong>{value.theme===id&&<Icon name="check"/>}</button>)}</div>

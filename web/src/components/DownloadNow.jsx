@@ -5,6 +5,7 @@ import {Icon} from 'semantic-ui-react';
 import {getAll} from '../lib/transfers';
 import {transferRows} from '../lib/studio';
 import {formatBytes,getFileName} from '../lib/util';
+import {formatEta} from '../lib/transferPresentation';
 import {urlBase} from '../config';
 import {t} from '../lib/i18n';
 export const downloadSnapshotEvent='slskprime-download-snapshot';
@@ -27,7 +28,7 @@ export default function DownloadNow({metrics={},connected}){
  return <section className="download-now" aria-label={t('Current downloads')}>
   <Link className="download-now-label" to={`${urlBase}/downloads`}><Icon name="download"/>{t('Downloads')}<strong>{formatBytes(connected?speed:0)}/s</strong></Link>
   <div className="download-now-file" title={current?`${current.username} · ${current.file.filename}`:label}><span>{label}</span>{current&&!stale&&<small>{current.username}{summary.active.length>1?` +${summary.active.length-1}`:''}</small>}</div>
-  <div className="download-now-progress" role="progressbar" aria-label={t('Active download progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={summary.percent}><span style={{width:`${summary.percent}%`}}/><b>{summary.active.length&&!stale?formatBytes(summary.received)+' / '+formatBytes(summary.total):label}</b></div>
+  <div className="download-now-progress" role="progressbar" aria-label={t('Active download progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={summary.percent}><span style={{width:`${summary.percent}%`}}/><b>{summary.active.length&&!stale?formatBytes(summary.received)+' / '+formatBytes(summary.total)+(speed>0?' · '+t('{0} left',[formatEta((summary.total-summary.received)/speed)]):''):label}</b></div>
   <span className="download-now-percent">{summary.active.length&&!stale?`${summary.percent}%`:'—'}</span><span className="download-now-count">{t('{0} active · {1} queued',[count,queue])}</span>
  </section>;
 }

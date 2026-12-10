@@ -470,5 +470,22 @@
   "Submission response unavailable. The batch will be checked before any further action.": "Submission response unavailable. The batch will be checked before any further action.",
   "Batch has no accepted files. Check Downloads before retrying.": "Batch has no accepted files. Check Downloads before retrying.",
   "Batch could not be confirmed. Check Downloads; it will not be submitted again automatically.": "Batch could not be confirmed. Check Downloads; it will not be submitted again automatically.",
-  "Check Downloads for the final transfer results.": "Check Downloads for the final transfer results."
+  "Check Downloads for the final transfer results.": "Check Downloads for the final transfer results.",
+  "Result view": "Result view",
+  "Folders": "Folders",
+  "Matching files": "Matching files",
+  "{0} locked": "{0} locked",
+  "No folders match these filters": "No folders match these filters",
+  "{0} folders": "{0} folders",
+  "Clean up list": "Clean up list",
+  "Estimated time remaining": "Estimated time remaining",
+  "{0} left": "{0} left",
+  "Refresh queue position": "Refresh queue position",
+  "Colors": "Colors",
+  "Customize colors": "Customize colors",
+  "Accent color": "Accent color",
+  "Background color": "Background color",
+  "Panel color": "Panel color",
+  "Changes appear immediately and are saved in this browser. Text contrast adjusts automatically.": "Changes appear immediately and are saved in this browser. Text contrast adjusts automatically.",
+  "Restore theme colors": "Restore theme colors"
 }

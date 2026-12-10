@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12.0 — A clearer Soulseek workspace
+
+- Add a Colors button with accent, background and panel color pickers, live updates, automatic text contrast, theme reset and preference-backup support.
+
+- Make search results folder-first, grouping each source and directory into one row with file count, formats, size, availability and an explicit folder-download preview. Preserve the file view, selection, sorting, right-click actions and filters.
+- Add per-transfer progress bars, estimated remaining time and peer error messages. Add on-demand queue-position refresh with bounded requests.
+- Reduce transfer toolbar clutter by collecting cleanup actions in one menu and moving the CSV tools below the list. Keep existing files, transfer records and server settings untouched.
+- Apply hidden-source preference changes immediately and improve result controls across appearance themes.
+
+
 ## 0.11.1 — Larger album imports
 
 - Increase CSV import and retained queue capacity from 500 to 1,000 albums. Keep pagination, deduplication and download concurrency limits.

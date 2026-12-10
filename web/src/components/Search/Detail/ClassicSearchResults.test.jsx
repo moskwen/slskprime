@@ -12,7 +12,7 @@ jest.mock('../../../lib/users',()=>({getDirectoryContents:jest.fn()}));
 let root;
 beforeEach(()=>{jest.clearAllMocks();localStorage.clear();sessionStorage.clear();root=document.createElement('div');document.body.appendChild(root);searches.getResponses.mockResolvedValue([{username:'peer',hasFreeUploadSlot:true,uploadSpeed:1000,files:[{filename:'Music\\Album\\one.flac',size:100,bitDepth:16,sampleRate:44100}],lockedFiles:[{filename:'Music\\Locked\\private.flac',size:200}]}]);transfers.download.mockResolvedValue({});});
 afterEach(()=>{act(()=>{ReactDOM.unmountComponentAtNode(root);});root.remove();});
-const render=async()=>{await act(async()=>{ReactDOM.render(<MemoryRouter><Results search={{id:'test',searchText:'Album',isComplete:true}}/></MemoryRouter>,root);});};
+const render=async()=>{await act(async()=>{ReactDOM.render(<MemoryRouter><Results search={{id:'test',searchText:'Album',isComplete:true}}/></MemoryRouter>,root);});act(()=>Simulate.click([...root.querySelectorAll('button')].find(button=>button.textContent==='Files')));};
 test('a row selects the exact file and Download selection queues its original peer and path',async()=>{
  await render();expect(root.querySelector('.classic-format-filter .text').textContent).toBe('All');
  const row=[...root.querySelectorAll('tbody tr')].find(r=>r.textContent.includes('one.flac'));
@@ -62,4 +62,13 @@ test('right click offers actions on the chosen peer and opens its exact folder',
 test('search filtering is restored when returning to its tab',async()=>{
  await render();act(()=>Simulate.change(root.querySelector('input[placeholder="Filter"]'),{target:{value:'one.flac'}}));
  act(()=>ReactDOM.unmountComponentAtNode(root));await render();expect(root.querySelector('input[placeholder="Filter"]').value).toBe('one.flac');
+});
+test('folder view is the default and opens a safe preview before queueing any files',async()=>{
+ users.getDirectoryContents.mockResolvedValue([{name:'Music\\Album',files:[{filename:'one.flac',size:100},{filename:'two.flac',size:200}]}]);
+ await act(async()=>ReactDOM.render(<MemoryRouter><Results search={{id:'test',searchText:'Album',isComplete:true}}/></MemoryRouter>,root));
+ expect(root.querySelector('.search-folders')).toBeTruthy();
+ const button=[...root.querySelectorAll('.search-folders button')].find(b=>b.textContent==='Download folder'&&!b.disabled);
+ await act(async()=>Simulate.click(button));
+ expect(users.getDirectoryContents).toHaveBeenCalledWith({username:'peer',directory:'Music\\Album'});
+ expect(transfers.download).not.toHaveBeenCalled();expect(document.querySelector('.classic-folder-dialog').textContent).toContain('two.flac');
 });

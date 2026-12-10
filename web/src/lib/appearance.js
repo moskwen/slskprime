@@ -1,3 +1,4 @@
+import {sanitizeColors,applyCustomColors} from './customColors';
 /*
  * Copyright (c) 2026 slskprime contributors.
  * Modified: independent branding, English UI, compact design and browser-local discovery tools.
@@ -19,9 +20,11 @@ export const fonts = { inter: 'Inter', manrope: 'Manrope', plex: 'IBM Plex Sans'
 export function readAppearance() {
   let value = {};
   try { value = JSON.parse(localStorage.getItem(appearanceKey) || localStorage.getItem('soulspool-appearance-v1') || localStorage.getItem('soulforge-appearance-v1') || localStorage.getItem('duskcrate-appearance-v1')) || {}; } catch {}
-  return { theme: themes[value.theme] ? value.theme : 'jade', font: fonts[value.font] ? value.font : 'inter', size: [12,13,14].includes(value.size) ? value.size : 13 };
+  const colors=sanitizeColors(value.colors);
+  return { ...(Object.keys(colors).length?{colors}:{}), theme: themes[value.theme] ? value.theme : 'jade', font: fonts[value.font] ? value.font : 'inter', size: [12,13,14].includes(value.size) ? value.size : 13 };
 }
 export function applyAppearance(value) {
+  applyCustomColors(value.colors);
   document.documentElement.dataset.palette = value.theme;
   document.documentElement.style.setProperty('--dc-font', { inter: 'Inter', manrope: 'Manrope', plex: 'IBM Plex Sans', system: 'Segoe UI' }[value.font]);
   document.documentElement.style.setProperty('--dc-size', `${value.size}px`);

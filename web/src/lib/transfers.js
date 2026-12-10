@@ -71,7 +71,7 @@ export const clearCompleted = ({ direction }) => {
 
 export const getPlaceInQueue = ({ username, id }) => {
   return api.get(
-    `/transfers/downloads/${encodeURIComponent(username)}/${encodeURIComponent(id)}/position`,
+    `/transfers/downloads/${encodeURIComponent(username)}/${encodeURIComponent(id)}/position`,{timeout:20000},
   );
 };
 

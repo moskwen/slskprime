@@ -470,5 +470,22 @@
   "Submission response unavailable. The batch will be checked before any further action.": "Resposta do envio indisponível. O lote será conferido antes de qualquer nova ação.",
   "Batch has no accepted files. Check Downloads before retrying.": "O lote não tem arquivos aceitos. Confira Downloads antes de tentar novamente.",
   "Batch could not be confirmed. Check Downloads; it will not be submitted again automatically.": "Não foi possível confirmar o lote. Confira Downloads; ele não será reenviado automaticamente.",
-  "Check Downloads for the final transfer results.": "Confira o resultado final na aba Downloads."
+  "Check Downloads for the final transfer results.": "Confira o resultado final na aba Downloads.",
+  "Result view": "Visualização dos resultados",
+  "Folders": "Pastas",
+  "Matching files": "Arquivos encontrados",
+  "{0} locked": "{0} bloqueados",
+  "No folders match these filters": "Nenhuma pasta corresponde aos filtros",
+  "{0} folders": "{0} pastas",
+  "Clean up list": "Limpar lista",
+  "Estimated time remaining": "Tempo restante estimado",
+  "{0} left": "{0} restantes",
+  "Refresh queue position": "Atualizar posição na fila",
+  "Colors": "Cores",
+  "Customize colors": "Personalizar cores",
+  "Accent color": "Cor de destaque",
+  "Background color": "Cor de fundo",
+  "Panel color": "Cor dos painéis",
+  "Changes appear immediately and are saved in this browser. Text contrast adjusts automatically.": "As alterações aparecem na hora e ficam salvas neste navegador. O contraste do texto se ajusta automaticamente.",
+  "Restore theme colors": "Restaurar cores do tema"
 }

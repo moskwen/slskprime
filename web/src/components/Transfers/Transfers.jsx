@@ -6,6 +6,7 @@ import {Button,Checkbox,Input,Message,Modal,Table} from 'semantic-ui-react';
 import * as api from '../../lib/transfers';
 import {clearTransferRecords} from '../../lib/clearTransfers';
 import {transferRows} from '../../lib/studio';
+import {transferProgress,transferEta,transferReason} from '../../lib/transferPresentation';
 import {formatBytes,getFileName} from '../../lib/util';
 import {urlBase} from '../../config';
 import LoaderSegment from '../Shared/LoaderSegment';
@@ -31,6 +32,7 @@ export default function Transfers({direction,server={}}){
  const [data,setData]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState('');
  const [filter,setFilter]=useViewState(viewKey+':filter','all'),[query,setQuery]=useViewState(viewKey+':query',''),[page,setPage]=useViewState(viewKey+':page',1),[selected,setSelected]=useState(new Set());
  const [working,setWorking]=useState(''),[confirmation,setConfirmation]=useState(null);
+ const [queueRefreshing,setQueueRefreshing]=useState('');const queueRefreshRef=useRef(false);
  const scrollRef=useViewScroll(viewKey,!loading);
  const busy=useRef(false),epoch=useRef(0),alive=useRef(true);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
@@ -75,6 +77,12 @@ export default function Transfers({direction,server={}}){
   }catch(e){if(alive.current)setError(errorText(e));}
   finally{busy.current=false;epoch.current++;if(alive.current)setWorking('');}
  };
+ const refreshPosition=async row=>{
+  if(queueRefreshRef.current)return;queueRefreshRef.current=true;setQueueRefreshing(rowKey(row));setError('');
+  try{await api.getPlaceInQueue({username:row.username,id:row.file.id});await refresh();}
+  catch(e){if(alive.current)setError(errorText(e));}
+  finally{queueRefreshRef.current=false;if(alive.current)setQueueRefreshing('');}
+ };
  const scopes=useMemo(()=>{const map=new Map();for(const row of visible){for(const id of [JSON.stringify([row.username]),JSON.stringify([row.username,row.directory])]){if(!map.has(id))map.set(id,[]);map.get(id).push(row);}}return map;},[visible]);
  const scopeRows=(username,directory)=>scopes.get(JSON.stringify(directory===undefined?[username]:[username,directory]))||[];
  const toggleGroup=id=>setCollapsed(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
@@ -104,15 +112,16 @@ export default function Transfers({direction,server={}}){
    {label:t('Add user'),disabled:isFavorite(menu.row.username),action:()=>{if(!isFavorite(menu.row.username))toggleFavorite(menu.row.username);}},
    {label:t('User information'),action:()=>history.push({pathname:`${urlBase}/user-info`,state:{user:menu.row.username}})}]:[]}/>
 
-  {direction==='download'&&<AlbumCsvPanel/>}
+  <div className="transfer-page-heading"><div><h2>{t(direction==='download'?'Downloads':'Uploads')}</h2><span>{t('{0} active · {1} queued',[counts.active,counts.queued])}</span></div></div>
   <div className="classic-transfer-toolbar">
    <Button size="small" icon="redo" content={t('Retry selected')} disabled={direction!=='download'||!!working||!retryRows.length||!server.isConnected} onClick={()=>perform('retry',retryRows)}/>
    <Button size="small" icon="stop" content={t('Cancel selected')} disabled={!!working||!cancelRows.length} onClick={()=>perform('cancel',cancelRows)}/>
    <Button size="small" icon="remove" content={t('Clear selected')} disabled={!!working||!chosen.length} onClick={()=>setConfirmation({title:'Clear selected downloads?',records:records(chosen)})}/>
-   <span className="classic-toolbar-divider"/>
+   <details className="transfer-cleanup"><summary>{t('Clean up list')}</summary><div className="transfer-cleanup-buttons">
    <Button size="small" icon="check" content={t('Clear completed')} disabled={!!working||!done.length} onClick={()=>perform('completed')}/>
    {direction==='download'&&<><Button size="small" icon="clock outline" content={t('Clear queue')} disabled={!!working||!queue.length} onClick={()=>setConfirmation({title:'Clear queued downloads?',records:records(queue)})}/>
     <Button size="small" icon="eraser" content={t('Clear all')} disabled={!!working||!rows.length} onClick={()=>setConfirmation({title:'Clear all downloads?',records:records(rows)})}/></>}
+   </div></details>
   </div>
   {error&&<Message negative role="alert" onDismiss={()=>setError('')}>{error}</Message>}
   {!!working&&<p role="status" className="classic-transfer-status">{t('Working…')}</p>}
@@ -128,13 +137,14 @@ export default function Transfers({direction,server={}}){
     <Table.Cell collapsing><Checkbox aria-label={`${t('Select')} ${getFileName(r.file.filename||'')}`} checked={selected.has(rowKey(r))} onChange={(_,d)=>selectRow(r,d.checked)}/></Table.Cell>
     <Table.Cell className="classic-file-cell" title={r.file.filename}><strong>{getFileName(r.file.filename||'')}</strong><small>{r.directory}</small></Table.Cell>
     <Table.Cell><Link to={{pathname:`${urlBase}/browse`,state:{user:r.username}}} title={t('Browse files')}>{r.username}</Link></Table.Cell>
-    <Table.Cell className={retryable(r.file)?'classic-state-error':r.file.state==='Completed, Succeeded'?'classic-state-done':''}>{status(r.file)}</Table.Cell>
-    <Table.Cell>{Math.min(100,Math.round(r.file.state==='Completed, Succeeded'?100:r.file.percentComplete||(r.file.size?(r.file.bytesTransferred||0)/r.file.size*100:0)))}%</Table.Cell>
-    <Table.Cell>{formatBytes(r.file.size||0)}</Table.Cell><Table.Cell>{r.file.state==='InProgress'?`${formatBytes(r.file.averageSpeed||0)}/s`:'—'}</Table.Cell>
-    <Table.Cell>{r.file.placeInQueue||'—'}</Table.Cell>
+    <Table.Cell className={retryable(r.file)?'classic-state-error':r.file.state==='Completed, Succeeded'?'classic-state-done':''}>{status(r.file)}{transferReason(r.file)&&<small className="transfer-reason" title={transferReason(r.file)}>{transferReason(r.file)}</small>}</Table.Cell>
+    <Table.Cell><div className="transfer-progress" role="progressbar" aria-label={t('Progress')+': '+getFileName(r.file.filename||'')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={transferProgress(r.file)}><span style={{width:transferProgress(r.file)+'%'}}/><strong>{transferProgress(r.file)}%</strong></div></Table.Cell>
+    <Table.Cell>{formatBytes(r.file.size||0)}</Table.Cell><Table.Cell>{r.file.state==='InProgress'?`${formatBytes(r.file.averageSpeed||0)}/s`:'—'}{transferEta(r.file)!=='—'&&<small className="transfer-eta" title={t('Estimated time remaining')}>{t('{0} left',[transferEta(r.file)])}</small>}</Table.Cell>
+    <Table.Cell><span className="transfer-queue-position">{r.file.placeInQueue??'—'}{direction==='download'&&queued(r.file)&&<Button size="mini" basic icon="refresh" title={t('Refresh queue position')} aria-label={t('Refresh queue position')+': '+getFileName(r.file.filename||'')} loading={queueRefreshing===rowKey(r)} disabled={!!queueRefreshing||!server.isConnected} onClick={()=>refreshPosition(r)}/>}</span></Table.Cell>
    </Table.Row>}</React.Fragment>;})}{!shown.length&&<Table.Row><Table.Cell colSpan={8} className="classic-empty">{t('No files match this filter')}</Table.Cell></Table.Row>}</Table.Body>
   </Table></div>
   <div className="classic-transfer-footer"><span>{t('{0} matching files',[visible.length])} · {t('{0} selected',[chosen.length])}</span><div><Button size="mini" icon="arrow left" aria-label={t('Previous')} disabled={currentPage<=1} onClick={()=>setPage(currentPage-1)}/><span>{currentPage} / {pages}</span><Button size="mini" icon="arrow right" aria-label={t('Next')} disabled={currentPage>=pages} onClick={()=>setPage(currentPage+1)}/></div></div>
+  {direction==='download'&&<AlbumCsvPanel/>}
   <Modal open={!!confirmation} size="small" role="dialog" aria-modal="true" onClose={()=>!working&&setConfirmation(null)} closeOnDimmerClick={!working} closeOnEscape={!working}>
    <Modal.Header>{t(confirmation?.title||'Clear all downloads?')}</Modal.Header><Modal.Content>
     <p>{t('Remove {0} entries from the list. Files on disk are kept.',[confirmation?.records.length||0])}</p>
