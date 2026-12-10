@@ -22,12 +22,12 @@ export default function SearchFolders({rows,disabled,onOpenFolder}){
    {label:t('Send Private Message'),action:()=>setMessageUser(menu.folder.username)},
    {label:t('User information'),action:()=>history.push({pathname:urlBase+'/user-info',state:{user:menu.folder.username}})}
   ]:[]}/>
-  <div className="classic-transfer-table" data-scroll-region="folders"><Table compact selectable unstackable><Table.Header><Table.Row>{['Folder','User','Matching files','Format','Size','Speed','Queue','Actions'].map(label=><Table.HeaderCell key={label}>{t(label)}</Table.HeaderCell>)}</Table.Row></Table.Header><Table.Body>
+  <div className="classic-transfer-table" data-scroll-region="folders"><Table compact selectable unstackable><Table.Header><Table.Row>{['Folder','User','Matching files','Format','Size','Speed','Queue','Actions'].map(label=><Table.HeaderCell key={label} title={t(label)}>{t(label)}</Table.HeaderCell>)}</Table.Row></Table.Header><Table.Body>
   {shown.map(folder=><Table.Row key={folder.id} tabIndex={0} onDoubleClick={()=>!disabled&&folder.locked!==folder.rows.length&&onOpenFolder(folder)} onContextMenu={event=>open(event,folder)} onKeyDown={event=>{if(event.key==='ContextMenu'||(event.shiftKey&&event.key==='F10'))open(event,folder);}}>
    <Table.Cell className="folder-result-name" title={folder.directory}><strong>{getFileName(folder.directory)||folder.directory}</strong><small>{folder.directory}</small></Table.Cell>
-   <Table.Cell><button className="folder-user-link" onClick={()=>browse(folder)}>{folder.username}</button></Table.Cell>
-   <Table.Cell>{folder.rows.length}{folder.locked>0&&<small className="folder-locked-note"> · {t('{0} locked',[folder.locked])}</small>}</Table.Cell><Table.Cell>{folder.formats}</Table.Cell><Table.Cell>{formatBytes(folder.total)}</Table.Cell>
-   <Table.Cell>{formatBytes(folder.response.uploadSpeed||0)}/s</Table.Cell><Table.Cell>{folder.response.hasFreeUploadSlot?t('Available now'):folder.response.queueLength??'—'}</Table.Cell>
+   <Table.Cell><button className="folder-user-link" title={folder.username} onClick={()=>browse(folder)}>{folder.username}</button></Table.Cell>
+   <Table.Cell>{folder.rows.length}{folder.locked>0&&<small className="folder-locked-note"> · {t('{0} locked',[folder.locked])}</small>}</Table.Cell><Table.Cell title={folder.formats}>{folder.formats}</Table.Cell><Table.Cell>{formatBytes(folder.total)}</Table.Cell>
+   <Table.Cell>{formatBytes(folder.response.uploadSpeed||0)}/s</Table.Cell><Table.Cell>{folder.locked===folder.rows.length?t('Locked'):folder.response.hasFreeUploadSlot?t('Available now'):folder.response.queueLength??'—'}</Table.Cell>
    <Table.Cell><Button size="mini" color="green" icon="folder open outline" content={t('Download folder')} disabled={disabled||folder.locked===folder.rows.length} onClick={()=>onOpenFolder(folder)}/></Table.Cell>
   </Table.Row>)}
   {!shown.length&&<Table.Row><Table.Cell colSpan={8} className="classic-empty">{t('No folders match these filters')}</Table.Cell></Table.Row>}

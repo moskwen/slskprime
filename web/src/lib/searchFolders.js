@@ -9,5 +9,5 @@ export function groupSearchFolders(rows){
   folder.files.set(row.file.filename,row);folder.locked+=Number(row.locked);folder.total+=row.file.size||0;
   const extension=row.file.filename.split('.').pop().toUpperCase();if(extension.length<6)folder.formats.add(extension);
  }
- return [...folders.values()].map(folder=>({...folder,rows:[...folder.files.values()],formats:[...folder.formats].join(' · ')}));
+ return [...folders.values()].map(folder=>({...folder,rows:[...folder.files.values()],formats:[...folder.formats].join(' · ')})).sort((a,b)=>Number(a.locked===a.rows.length)-Number(b.locked===b.rows.length)||Number(!!b.response.hasFreeUploadSlot)-Number(!!a.response.hasFreeUploadSlot)||(a.response.queueLength||0)-(b.response.queueLength||0)||(b.response.uploadSpeed||0)-(a.response.uploadSpeed||0));
 }
